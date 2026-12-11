@@ -4,6 +4,7 @@ import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.io.IOException;
@@ -60,7 +61,10 @@ public final class HudStageFx {
          buffer.addVertex(matrix, x1, y1, 0.0F).setUv(1.0F, 1.0F);
          buffer.addVertex(matrix, x1, y0, 0.0F).setUv(1.0F, 0.0F);
          buffer.addVertex(matrix, x0, y0, 0.0F).setUv(0.0F, 0.0F);
-         BufferUploader.drawWithShader(buffer.buildOrThrow());
+         MeshData mesh = buffer.build();
+         if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
+         }
       }
    }
 
