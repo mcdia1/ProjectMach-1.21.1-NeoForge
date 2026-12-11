@@ -2366,21 +2366,8 @@ public final class ContrailRenderer {
          fxDepthW = width;
          fxDepthH = height;
          fxDepthTex = GL11.glGenTextures();
-         GL11.glBindTexture(3553, fxDepthTex);
-         GL11.glTexImage2D(3553, 0, 33190, width, height, 0, 6402, 5126, (ByteBuffer)null);
-         GL11.glTexParameteri(3553, 10241, 9728);
-         GL11.glTexParameteri(3553, 10240, 9728);
-         GL11.glTexParameteri(3553, 10242, 33071);
-         GL11.glTexParameteri(3553, 10243, 33071);
-         GL11.glTexParameteri(3553, 34892, 0);
-         GL11.glBindTexture(3553, 0);
          fxDepthFbo = GL30.glGenFramebuffers();
-         GL30.glBindFramebuffer(36160, fxDepthFbo);
-         GL30.glFramebufferTexture2D(36160, 36096, 3553, fxDepthTex, 0);
-         GL11.glDrawBuffer(0);
-         GL11.glReadBuffer(0);
-         int status = GL30.glCheckFramebufferStatus(36160);
-         GL30.glBindFramebuffer(36160, 0);
+         int status = EffectDepthTarget.initialize(fxDepthTex, fxDepthFbo, width, height);
          if (status != 36053) {
             LOG.error("[projectmach] effect depth target incomplete: {}", status);
             destroyFxDepthTarget();
@@ -2591,21 +2578,8 @@ public final class ContrailRenderer {
          depthW = width;
          depthH = height;
          depthTex = GL11.glGenTextures();
-         GL11.glBindTexture(3553, depthTex);
-         GL11.glTexImage2D(3553, 0, 33190, width, height, 0, 6402, 5126, (ByteBuffer)null);
-         GL11.glTexParameteri(3553, 10241, 9728);
-         GL11.glTexParameteri(3553, 10240, 9728);
-         GL11.glTexParameteri(3553, 10242, 33071);
-         GL11.glTexParameteri(3553, 10243, 33071);
-         GL11.glTexParameteri(3553, 34892, 0);
-         GL11.glBindTexture(3553, 0);
          depthFbo = GL30.glGenFramebuffers();
-         GL30.glBindFramebuffer(36160, depthFbo);
-         GL30.glFramebufferTexture2D(36160, 36096, 3553, depthTex, 0);
-         GL11.glDrawBuffer(0);
-         GL11.glReadBuffer(0);
-         int status = GL30.glCheckFramebufferStatus(36160);
-         GL30.glBindFramebuffer(36160, 0);
+         int status = EffectDepthTarget.initialize(depthTex, depthFbo, width, height);
          if (status != 36053) {
             LOG.error("[projectmach] contrail depth target incomplete: {}", status);
             destroyDepthTarget();
@@ -2934,7 +2908,7 @@ public final class ContrailRenderer {
 
    private static int compile(int type, String source) {
       int shader = GL20.glCreateShader(type);
-      GL20.glShaderSource(shader, source);
+      EffectShaders.setSource(shader, source);
       GL20.glCompileShader(shader);
       if (GL20.glGetShaderi(shader, 35713) == 0) {
          throw new IllegalStateException("compile failed: " + GL20.glGetShaderInfoLog(shader));

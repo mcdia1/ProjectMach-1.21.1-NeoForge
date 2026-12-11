@@ -26,7 +26,7 @@ public abstract class PlayerRendererElytraPoseMixin {
       boolean remote = ContrailRenderer.noteRemotePoseHook(player);
       if (remote && ContrailRenderer.shouldReplaceRemotePose(player)) {
          ci.cancel();
-      } else if (RealisticFlight.isRealisticFlying(player) || SelfModelFallback.isPoseBlending()) {
+      } else if (SelfModelFallback.isApplyingLocalPose(player)) {
          if (player.tickCount % 10 == 0) {
             MachProbe.event(
                "model_pose",

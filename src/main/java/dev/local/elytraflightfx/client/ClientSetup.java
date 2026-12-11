@@ -2,6 +2,8 @@ package dev.local.elytraflightfx.client;
 
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 
 public final class ClientSetup {
    public static void init(IEventBus modBus) {
@@ -9,7 +11,14 @@ public final class ClientSetup {
       NeoForge.EVENT_BUS.register(new ClientFxHandler());
       NeoForge.EVENT_BUS.register(new FovHandler());
       NeoForge.EVENT_BUS.register(new CameraHandler());
-      NeoForge.EVENT_BUS.register(new PostFxHandler());
+      PostFxHandler postFx = new PostFxHandler();
+      NeoForge.EVENT_BUS.register(postFx);
+      modBus.addListener(RegisterClientReloadListenersEvent.class, event ->
+         event.registerReloadListener((ResourceManagerReloadListener)resources -> {
+            postFx.reload();
+            AfterburnerFx.invalidateThrusterMesh();
+         })
+      );
       NeoForge.EVENT_BUS.register(new DabrBoost());
       NeoForge.EVENT_BUS.register(new HudRenderer());
       NeoForge.EVENT_BUS.register(new TerrainLoadOverlay());

@@ -16,6 +16,10 @@ public final class ModelAnchor {
       }
    }
 
+   static void clear() {
+      captured = false;
+   }
+
    public static boolean fresh() {
       return captured && System.nanoTime() - capturedNanos < 150000000L;
    }

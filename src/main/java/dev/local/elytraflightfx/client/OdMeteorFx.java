@@ -119,7 +119,7 @@ public final class OdMeteorFx {
    private static int link(String vs, String fs) {
       boolean ok = true;
       int v = GL20.glCreateShader(35633);
-      GL20.glShaderSource(v, vs);
+      EffectShaders.setSource(v, vs);
       GL20.glCompileShader(v);
       if (GL20.glGetShaderi(v, 35713) == 0) {
          LOG.error("[projectmach] od meteor vertex shader: {}", GL20.glGetShaderInfoLog(v));
@@ -127,7 +127,7 @@ public final class OdMeteorFx {
       }
 
       int f = GL20.glCreateShader(35632);
-      GL20.glShaderSource(f, fs);
+      EffectShaders.setSource(f, fs);
       GL20.glCompileShader(f);
       if (GL20.glGetShaderi(f, 35713) == 0) {
          LOG.error("[projectmach] od meteor fragment shader: {}", GL20.glGetShaderInfoLog(f));

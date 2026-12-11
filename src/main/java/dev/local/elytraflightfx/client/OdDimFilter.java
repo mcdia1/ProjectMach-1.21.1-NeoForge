@@ -37,7 +37,7 @@ public final class OdDimFilter {
 
    private static int compile(int type, String source) {
       int shader = GL20.glCreateShader(type);
-      GL20.glShaderSource(shader, source);
+      EffectShaders.setSource(shader, source);
       GL20.glCompileShader(shader);
       if (GL20.glGetShaderi(shader, 35713) == 0) {
          LOG.error("[projectmach] od dim shader: {}", GL20.glGetShaderInfoLog(shader));

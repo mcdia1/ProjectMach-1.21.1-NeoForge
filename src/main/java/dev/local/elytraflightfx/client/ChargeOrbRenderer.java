@@ -265,7 +265,7 @@ public final class ChargeOrbRenderer {
 
    private static int compile(int type, String source) {
       int shader = GL20.glCreateShader(type);
-      GL20.glShaderSource(shader, source);
+      EffectShaders.setSource(shader, source);
       GL20.glCompileShader(shader);
       if (GL20.glGetShaderi(shader, 35713) == 0) {
          throw new IllegalStateException("compile failed: " + GL20.glGetShaderInfoLog(shader));

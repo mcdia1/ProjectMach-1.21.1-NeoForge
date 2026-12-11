@@ -2,6 +2,7 @@ package dev.local.elytraflightfx.client;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.shaders.AbstractUniform;
+import com.mojang.blaze3d.systems.RenderSystem;
 import dev.local.elytraflightfx.FxConfig;
 import java.lang.reflect.Field;
 import java.util.List;
@@ -15,6 +16,8 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
 import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
 import net.neoforged.neoforge.common.ModConfigSpec.DoubleValue;
 import net.neoforged.bus.api.SubscribeEvent;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL30;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,6 +29,14 @@ public class PostFxHandler {
    private int lastWidth = -1;
    private int lastHeight = -1;
    private static Field passesField;
+
+   void reload() {
+      if (this.chain != null) {
+         this.chain.close();
+         this.chain = null;
+      }
+      this.failed = false;
+   }
 
    @SubscribeEvent
    public void onRenderLevelStage(RenderLevelStageEvent event) {
@@ -39,6 +50,10 @@ public class PostFxHandler {
                if (active || boomPhase || charging) {
                   Minecraft mc = Minecraft.getInstance();
                   if (mc.level != null) {
+                     int previousRead = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+                     int previousDraw = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
+                     int[] viewport = new int[4];
+                     GL11.glGetIntegerv(GL11.GL_VIEWPORT, viewport);
                      try {
                         int width = mc.getWindow().getWidth();
                         int height = mc.getWindow().getHeight();
@@ -94,10 +109,13 @@ public class PostFxHandler {
 
                         this.applyUniforms(throttle, ripple, takeoff, time, shakeScale);
                         this.chain.process(event.getPartialTick().getGameTimeDeltaPartialTick(false));
-                        mc.getMainRenderTarget().bindWrite(true);
-                     } catch (Throwable var26) {
+                     } catch (Exception error) {
                         this.failed = true;
-                        LOG.warn("[projectmach] sonic_boom post fx disabled: {}", var26.toString());
+                        LOG.warn("[projectmach] Sonic boom post effect failed. It will retry after a resource reload.", error);
+                     } finally {
+                        GL30.glBindFramebuffer(GL30.GL_READ_FRAMEBUFFER, previousRead);
+                        GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, previousDraw);
+                        RenderSystem.viewport(viewport[0], viewport[1], viewport[2], viewport[3]);
                      }
                   }
                }

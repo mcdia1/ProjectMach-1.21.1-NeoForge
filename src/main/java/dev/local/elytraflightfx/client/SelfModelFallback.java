@@ -34,9 +34,10 @@ import org.slf4j.LoggerFactory;
 public class SelfModelFallback {
    private static final Logger LOG = LoggerFactory.getLogger("ProjectMach");
    private static boolean renderingInternally;
+   private static boolean applyingLocalPose;
    private static float flightPoseRamp;
-   private static final Quaternionf lastFlightQuat = new Quaternionf();
-   private static boolean hasLastFlightQuat;
+   private static final Quaternionf lastFlightAttitude = new Quaternionf();
+   private static boolean hasLastFlightAttitude;
    private static long flightPoseHoldUntil;
    private static final int POSE_HOLD_TICKS = 4;
    private static boolean poseBlending;
@@ -81,6 +82,10 @@ public class SelfModelFallback {
 
    public static boolean isRenderingLocalModel() {
       return renderingInternally;
+   }
+
+   public static boolean isApplyingLocalPose(Entity entity) {
+      return applyingLocalPose && entity == Minecraft.getInstance().player;
    }
 
    public static float poseBlendProgress() {
@@ -167,14 +172,6 @@ public class SelfModelFallback {
          float dt = poseBlendLastFrameNanos == 0L ? 0.016F : Math.min(0.12F, Math.max(0.001F, (float)(now - poseBlendLastFrameNanos) / 1.0E9F));
          poseBlendLastFrameNanos = now;
          boolean realistic = RealisticFlight.isRealisticFlying(player);
-         if (realistic) {
-            Quaternionf attitude = RealisticFlight.getRenderModelRotation();
-            if (attitude != null) {
-               lastFlightQuat.set(attitude);
-               hasLastFlightQuat = true;
-            }
-         }
-
          float target = realistic ? 1.0F : 0.0F;
          boolean blendingIn = target > flightPoseRamp;
          float blendSeconds = blendingIn ? 0.28F : 0.36F;
@@ -185,10 +182,10 @@ public class SelfModelFallback {
          }
 
          if (flightPoseRamp == 0.0F && !realistic) {
-            hasLastFlightQuat = false;
+            hasLastFlightAttitude = false;
          }
 
-         poseBlending = flightPoseRamp > 0.002F && (realistic || hasLastFlightQuat);
+         poseBlending = flightPoseRamp > 0.002F && (realistic || hasLastFlightAttitude);
          updateBlendProbe(poseBlending, realistic, dt);
          logBlendLive(poseBlending, target, dt, blendSeconds);
       }
@@ -224,7 +221,7 @@ public class SelfModelFallback {
          } else if (player.onGround() && !player.isFallFlying()) {
             takeoverLatched = false;
             flightPoseRamp = 0.0F;
-            hasLastFlightQuat = false;
+            hasLastFlightAttitude = false;
             flightPoseHoldUntil = 0L;
             poseBlending = false;
          }
@@ -258,30 +255,28 @@ public class SelfModelFallback {
                      double dz = position.z - camera.z;
                      fxTrackFrameState(mc, player);
                      Matrix4f baseMatrix = new Matrix4f(event.getModelViewMatrix()).mul(poseStack.last().pose());
-                     Quaternionf appliedQuat = null;
-                     Quaternionf netQuat = null;
                      float bodyYawSmooth = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
                      fxNoteBodyYaw(bodyYawSmooth, player.yBodyRot);
                      boolean realisticNow = RealisticFlight.isRealisticFlying(player);
-                     if (realisticNow) {
-                        if (RealisticFlight.isYsmModelHandled()) {
-                           appliedQuat = RealisticFlight.getYsmModelRotation(bodyYawSmooth);
-                           netQuat = new Quaternionf(appliedQuat).mul(new Quaternionf().rotationY((float)Math.toRadians(180.0F - bodyYawSmooth)));
-                        } else {
-                           appliedQuat = RealisticFlight.getRenderModelRotation();
-                        }
-
-                        if (appliedQuat != null) {
-                           lastFlightQuat.set(appliedQuat);
-                           hasLastFlightQuat = true;
-                           flightPoseHoldUntil = (mc.level == null ? 0L : mc.level.getGameTime()) + 4L;
-                        }
-                     } else if (hasLastFlightQuat
-                        && flightPoseRamp > 0.002F
-                        && ElytraPhysics.ownsLimbAnimation(player)
-                        && (mc.level == null ? 0L : mc.level.getGameTime()) < flightPoseHoldUntil) {
-                        appliedQuat = new Quaternionf(lastFlightQuat);
+                     boolean ysmModel = RealisticFlight.isYsmModelHandled();
+                     if (!ysmModel) {
+                        ModelAnchor.clear();
                      }
+                     if (realisticNow) {
+                        RealisticFlight.ensureRenderAttitude();
+                        lastFlightAttitude.set(RealisticFlight.getRenderAttitude());
+                        hasLastFlightAttitude = true;
+                        flightPoseHoldUntil = mc.level.getGameTime() + 4L;
+                     }
+                     Quaternionf flightQuat = hasLastFlightAttitude && (realisticNow || flightPoseRamp > 0.002F)
+                        ? new Quaternionf(lastFlightAttitude).rotateY(ysmModel ? (float)Math.toRadians(bodyYawSmooth) : (float)Math.PI)
+                        : null;
+                     boolean holdModelAxes = realisticNow
+                        || (ElytraPhysics.ownsLimbAnimation(player) && mc.level.getGameTime() < flightPoseHoldUntil);
+                     Quaternionf appliedQuat = holdModelAxes ? flightQuat : null;
+                     Quaternionf netQuat = realisticNow && ysmModel
+                        ? new Quaternionf(lastFlightAttitude).rotateY((float)Math.PI)
+                        : null;
 
                      ModelShakeProbe.beginFrame(mc.level.getGameTime() * 2000L + (long)(partialTick * 1000.0F));
                      MultiBufferSource modelBuffers = buffers;
@@ -300,15 +295,10 @@ public class SelfModelFallback {
                      renderingInternally = true;
 
                      try {
-                        Quaternionf flightQuat = appliedQuat;
-                        if (appliedQuat == null && hasLastFlightQuat && flightPoseRamp > 0.002F) {
-                           flightQuat = lastFlightQuat;
-                        }
-
-                        Quaternionf hoverQuat = RealisticFlight.isYsmModelHandled()
+                        Quaternionf hoverQuat = ysmModel
                            ? new Quaternionf()
                            : new Quaternionf().rotationY((float)Math.toRadians(180.0F - bodyYawSmooth));
-                        boolean proneTip = !RealisticFlight.isYsmModelHandled() || RealisticFlight.isYsmPronePose();
+                        boolean proneTip = !ysmModel || RealisticFlight.isYsmPronePose();
                         Quaternionf endQuat = flightQuat;
                         if (flightQuat != null && proneTip) {
                            endQuat = new Quaternionf(flightQuat).mul(Axis.XP.rotationDegrees(-90.0F));
@@ -320,7 +310,7 @@ public class SelfModelFallback {
                            MachProbe.event(
                               "model_pass",
                               "vanilla="
-                                 + !RealisticFlight.isYsmModelHandled()
+                                 + !ysmModel
                                  + " realistic="
                                  + realisticNow
                                  + " quat="
@@ -371,9 +361,12 @@ public class SelfModelFallback {
                            fieldsPatched = true;
                         }
 
+                        applyingLocalPose = poseQuat != null;
                         try {
                            dispatcher.render(player, dx, dy, dz, player.getViewYRot(partialTick), partialTick, poseStack, modelBuffers, packedLight);
                         } finally {
+                           applyingLocalPose = false;
+                           poseStack.popPose();
                            if (fieldsPatched) {
                               player.setXRot(savedXRot);
                               player.xRotO = savedXRotOld;
@@ -384,7 +377,6 @@ public class SelfModelFallback {
                            }
                         }
 
-                        poseStack.popPose();
                         ModelShakeProbe.finishFrame(player, dx, dy, dz);
                         if (poseQuat != null) {
                            fxSample(mc, player, baseMatrix, dx, dy, dz, poseQuat, netQuat);

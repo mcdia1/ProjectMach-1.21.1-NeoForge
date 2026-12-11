@@ -4,11 +4,9 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import dev.local.elytraflightfx.ElytraFlightFx;
 import dev.local.elytraflightfx.FxConfig;
 import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Locale;
@@ -680,6 +678,7 @@ public final class AfterburnerFx {
       2.0F
    };
    private static int thrusterProgram = -1;
+   private static boolean thrusterMeshNeedsReload;
    private static int thrusterVaoSolid = -1;
    private static int thrusterVboSolid = -1;
    private static int thrusterVaoWire = -1;
@@ -726,6 +725,7 @@ public final class AfterburnerFx {
    private static int plumeUseDepthL = -1;
    private static int plumeScreenL = -1;
    private static final FloatBuffer plumeProjBuffer = BufferUtils.createFloatBuffer(16);
+   private static final ResourceLocation JETPACK_MESH = ResourceLocation.fromNamespaceAndPath("projectmach", "effect/jetpack_mesh.txt");
    private static final ResourceLocation JETPACK_TEXTURE = ResourceLocation.fromNamespaceAndPath("projectmach", "textures/effect/jetpack.png");
    private static int jetpackTextureId = -1;
    private static boolean thrusterMeshTextured;
@@ -971,7 +971,7 @@ public final class AfterburnerFx {
                   }
                }
 
-               if (reveal < 0.999) {
+               if (jetpackOn && reveal < 0.999) {
                   target *= smoothStep(0.85, 1.0, reveal);
                }
 
@@ -1000,9 +1000,8 @@ public final class AfterburnerFx {
 
             if (!placing && !jetpackOn) {
                reveal = 0.0;
-               plume = 0.0;
-               target = 0.0;
-            } else if (!placing && (countingDown || Stage3Sequence.isBurning())) {
+            }
+            if (!placing && (countingDown || Stage3Sequence.isBurning())) {
                double keep = countingDown ? Stage3Sequence.modelWireKeep(0.0F) : 0.0;
                reveal = Math.min(reveal, keep);
                plume = Math.min(plume, keep);
@@ -1036,7 +1035,8 @@ public final class AfterburnerFx {
                LocalPlayer player = mc.player;
                if (player != null && mc.level != null && (mc.screen == null || EffectEditMode.isActive()) && !mc.isPaused()) {
                   if (mc.options == null || !mc.options.getCameraType().isFirstPerson()) {
-                     if (!FxConfig.SPEC.isLoaded() || (Boolean)FxConfig.ENABLE_SHOCKWAVES.get()) {
+                     boolean drawShockwave = draw > 0.01 && (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SHOCKWAVES.get());
+                     if (reveal > 0.01 || plume > 0.01 || drawShockwave) {
                         RenderSystem.assertOnRenderThread();
                         if (ensureInitialized()) {
                            drawCallsThisFrame++;
@@ -1296,7 +1296,7 @@ public final class AfterburnerFx {
                                        );
                                     }
 
-                                    if (draw > 0.01) {
+                                    if (drawShockwave) {
                                        drawCircle(frameCamPos, plumeOrigin, frameNormal, frameRight, frameUp, camForward, camUp, camRight, time);
                                     }
                                  } finally {
@@ -1496,8 +1496,15 @@ public final class AfterburnerFx {
       return t * t * (3.0 - 2.0 * t);
    }
 
+   static void invalidateThrusterMesh() {
+      thrusterMeshNeedsReload = true;
+   }
+
    private static boolean ensureInitialized() {
       if (circleProgram != -1 && plumeProgram != -1) {
+         if (thrusterMeshNeedsReload && thrusterProgram > 0) {
+            buildThrusterMesh();
+         }
          return true;
       } else if (failed) {
          return false;
@@ -1789,7 +1796,7 @@ public final class AfterburnerFx {
          boolean var65;
          try {
             plume = plumeStrength;
-            reveal = overdrive ? 0.0 : revealStrength;
+            reveal = overdrive || !jetpackVisualsEnabled() ? 0.0 : revealStrength;
             thrusterScale = EffectOffsets.scale("thruster");
             passSceneDepth = remoteSceneDepth;
             passPlumeDepth = remoteSceneDepth;
@@ -1802,7 +1809,7 @@ public final class AfterburnerFx {
             passLightDir = rotateVec(sunWorld, inv);
             passSkyDir = rotateVec(new Vec3(0.0, 1.0, 0.0), inv);
             remoteOverdrivePalette = overdrive;
-            if (reveal > 0.01) {
+            if (reveal > 0.01 && thrusterProgram > 0) {
                drawThruster(
                   frameCamPos,
                   thrusterOrigin,
@@ -1920,49 +1927,61 @@ public final class AfterburnerFx {
       float[] solid = null;
       float[] wire = null;
 
-      try (InputStream in = AfterburnerFx.class.getResourceAsStream("/assets/projectmach/effect/jetpack_mesh.txt")) {
-         if (in != null) {
-            ArrayList<Float> sv = new ArrayList<>(16384);
-            ArrayList<Float> wv = new ArrayList<>(16384);
-            BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+      thrusterMeshNeedsReload = false;
+      try (BufferedReader reader = Minecraft.getInstance().getResourceManager().openAsReader(JETPACK_MESH)) {
+         ArrayList<Float> sv = new ArrayList<>(16384);
+         ArrayList<Float> wv = new ArrayList<>(16384);
 
-            String line;
-            while ((line = reader.readLine()) != null) {
-               String text = line.trim();
-               if (!text.isEmpty() && text.charAt(0) != '#') {
-                  String[] parts = text.split("\\s+");
-                  if (text.charAt(0) == 'v' && parts.length >= 13) {
-                     for (int i = 1; i <= 12; i++) {
-                        sv.add(Float.parseFloat(parts[i]));
-                     }
-                  } else if (text.charAt(0) == 'e' && parts.length >= 7) {
-                     for (int i = 1; i <= 6; i++) {
-                        wv.add(Float.parseFloat(parts[i]));
-                     }
+         String line;
+         while ((line = reader.readLine()) != null) {
+            String text = line.trim();
+            if (!text.isEmpty() && text.charAt(0) != '#') {
+               String[] parts = text.split("\\s+");
+               if (text.charAt(0) == 'v' && parts.length >= 13) {
+                  for (int i = 1; i <= 12; i++) {
+                     sv.add(Float.parseFloat(parts[i]));
+                  }
+               } else if (text.charAt(0) == 'e' && parts.length >= 7) {
+                  for (int i = 1; i <= 6; i++) {
+                     wv.add(Float.parseFloat(parts[i]));
                   }
                }
             }
-
-            if (sv.size() >= 36 && sv.size() % 36 == 0 && wv.size() >= 6) {
-               solid = new float[sv.size()];
-
-               for (int i = 0; i < solid.length; i++) {
-                  solid[i] = sv.get(i);
-               }
-
-               wire = new float[wv.size()];
-
-               for (int i = 0; i < wire.length; i++) {
-                  wire[i] = wv.get(i);
-               }
-            }
          }
-      } catch (Throwable var38) {
+
+         if (sv.size() >= 36 && sv.size() % 36 == 0 && wv.size() >= 6 && wv.size() % 6 == 0) {
+            solid = new float[sv.size()];
+
+            for (int i = 0; i < solid.length; i++) {
+               solid[i] = sv.get(i);
+            }
+
+            wire = new float[wv.size()];
+
+            for (int i = 0; i < wire.length; i++) {
+               wire[i] = wv.get(i);
+            }
+         } else {
+            LOG.warn("[projectmach] Invalid thruster mesh {}. Using fallback geometry.", JETPACK_MESH);
+         }
+      } catch (IOException | NumberFormatException error) {
+         LOG.warn("[projectmach] Could not load thruster mesh {}. Using fallback geometry.", JETPACK_MESH, error);
          solid = null;
          wire = null;
       }
 
       thrusterMeshTextured = solid != null;
+      if (thrusterMeshTextured) {
+         // Resolve the atlas before the raw GL passes change active texture units.
+         int previousTexture = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+         try {
+            AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(JETPACK_TEXTURE);
+            texture.setFilter(false, false);
+            jetpackTextureId = texture.getId();
+         } finally {
+            RenderSystem.bindTexture(previousTexture);
+         }
+      }
       if (solid == null) {
          int boxes = THRUSTER_BOXES.length / 11;
          solid = new float[boxes * 36 * 12];
@@ -2051,58 +2070,66 @@ public final class AfterburnerFx {
       thrusterSolidCpu = solid;
       thrusterTriangles = thrusterSolidVerts / 3;
       thrusterSortBuffer = BufferUtils.createFloatBuffer(solid.length);
-      thrusterVaoSolid = GL30.glGenVertexArrays();
-      thrusterVboSolid = GL15.glGenBuffers();
-      GL30.glBindVertexArray(thrusterVaoSolid);
-      GL15.glBindBuffer(34962, thrusterVboSolid);
-      FloatBuffer sb = BufferUtils.createFloatBuffer(solid.length);
-      sb.put(solid).flip();
-      GL15.glBufferData(34962, sb, 35048);
-      int stride = 48;
-      int aPos = GL20.glGetAttribLocation(thrusterProgram, "aPos");
-      int aNormal = GL20.glGetAttribLocation(thrusterProgram, "aNormal");
-      int aSmooth = GL20.glGetAttribLocation(thrusterProgram, "aSmooth");
-      int aUv = GL20.glGetAttribLocation(thrusterProgram, "aUv");
-      int aKind = GL20.glGetAttribLocation(thrusterProgram, "aKind");
-      if (aPos >= 0) {
-         GL20.glEnableVertexAttribArray(aPos);
-         GL20.glVertexAttribPointer(aPos, 3, 5126, false, stride, 0L);
-      }
+      int previousVao = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
+      int previousBuffer = GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING);
+      try {
+         if (thrusterVaoSolid == -1) {
+            thrusterVaoSolid = GL30.glGenVertexArrays();
+            thrusterVboSolid = GL15.glGenBuffers();
+         }
+         GL30.glBindVertexArray(thrusterVaoSolid);
+         GL15.glBindBuffer(34962, thrusterVboSolid);
+         FloatBuffer sb = BufferUtils.createFloatBuffer(solid.length);
+         sb.put(solid).flip();
+         GL15.glBufferData(34962, sb, 35048);
+         int stride = 48;
+         int aPos = GL20.glGetAttribLocation(thrusterProgram, "aPos");
+         int aNormal = GL20.glGetAttribLocation(thrusterProgram, "aNormal");
+         int aSmooth = GL20.glGetAttribLocation(thrusterProgram, "aSmooth");
+         int aUv = GL20.glGetAttribLocation(thrusterProgram, "aUv");
+         int aKind = GL20.glGetAttribLocation(thrusterProgram, "aKind");
+         if (aPos >= 0) {
+            GL20.glEnableVertexAttribArray(aPos);
+            GL20.glVertexAttribPointer(aPos, 3, 5126, false, stride, 0L);
+         }
 
-      if (aNormal >= 0) {
-         GL20.glEnableVertexAttribArray(aNormal);
-         GL20.glVertexAttribPointer(aNormal, 3, 5126, false, stride, 12L);
-      }
+         if (aNormal >= 0) {
+            GL20.glEnableVertexAttribArray(aNormal);
+            GL20.glVertexAttribPointer(aNormal, 3, 5126, false, stride, 12L);
+         }
 
-      if (aSmooth >= 0) {
-         GL20.glEnableVertexAttribArray(aSmooth);
-         GL20.glVertexAttribPointer(aSmooth, 3, 5126, false, stride, 24L);
-      }
+         if (aSmooth >= 0) {
+            GL20.glEnableVertexAttribArray(aSmooth);
+            GL20.glVertexAttribPointer(aSmooth, 3, 5126, false, stride, 24L);
+         }
 
-      if (aUv >= 0) {
-         GL20.glEnableVertexAttribArray(aUv);
-         GL20.glVertexAttribPointer(aUv, 2, 5126, false, stride, 36L);
-      }
+         if (aUv >= 0) {
+            GL20.glEnableVertexAttribArray(aUv);
+            GL20.glVertexAttribPointer(aUv, 2, 5126, false, stride, 36L);
+         }
 
-      if (aKind >= 0) {
-         GL20.glEnableVertexAttribArray(aKind);
-         GL20.glVertexAttribPointer(aKind, 1, 5126, false, stride, 44L);
-      }
+         if (aKind >= 0) {
+            GL20.glEnableVertexAttribArray(aKind);
+            GL20.glVertexAttribPointer(aKind, 1, 5126, false, stride, 44L);
+         }
 
-      thrusterVaoWire = GL30.glGenVertexArrays();
-      thrusterVboWire = GL15.glGenBuffers();
-      GL30.glBindVertexArray(thrusterVaoWire);
-      GL15.glBindBuffer(34962, thrusterVboWire);
-      FloatBuffer wb = BufferUtils.createFloatBuffer(wire.length);
-      wb.put(wire).flip();
-      GL15.glBufferData(34962, wb, 35044);
-      if (aPos >= 0) {
-         GL20.glEnableVertexAttribArray(aPos);
-         GL20.glVertexAttribPointer(aPos, 3, 5126, false, 0, 0L);
+         if (thrusterVaoWire == -1) {
+            thrusterVaoWire = GL30.glGenVertexArrays();
+            thrusterVboWire = GL15.glGenBuffers();
+         }
+         GL30.glBindVertexArray(thrusterVaoWire);
+         GL15.glBindBuffer(34962, thrusterVboWire);
+         FloatBuffer wb = BufferUtils.createFloatBuffer(wire.length);
+         wb.put(wire).flip();
+         GL15.glBufferData(34962, wb, 35044);
+         if (aPos >= 0) {
+            GL20.glEnableVertexAttribArray(aPos);
+            GL20.glVertexAttribPointer(aPos, 3, 5126, false, 0, 0L);
+         }
+      } finally {
+         GL30.glBindVertexArray(previousVao);
+         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, previousBuffer);
       }
-
-      GL30.glBindVertexArray(0);
-      GL15.glBindBuffer(34962, 0);
    }
 
    private static Quaternionf modelAnchorDelta(Vector3f camRight, Vector3f camUp, Vector3f camForward) {
@@ -2199,20 +2226,8 @@ public final class AfterburnerFx {
          bodyDepthWidth = width;
          bodyDepthHeight = height;
          bodyDepthTex = GL11.glGenTextures();
-         GL11.glBindTexture(3553, bodyDepthTex);
-         GL11.glTexImage2D(3553, 0, 33190, width, height, 0, 6402, 5126, (ByteBuffer)null);
-         GL11.glTexParameteri(3553, 10241, 9728);
-         GL11.glTexParameteri(3553, 10240, 9728);
-         GL11.glTexParameteri(3553, 10242, 33071);
-         GL11.glTexParameteri(3553, 10243, 33071);
-         GL11.glBindTexture(3553, 0);
          bodyDepthFbo = GL30.glGenFramebuffers();
-         GL30.glBindFramebuffer(36160, bodyDepthFbo);
-         GL30.glFramebufferTexture2D(36160, 36096, 3553, bodyDepthTex, 0);
-         GL11.glDrawBuffer(0);
-         GL11.glReadBuffer(0);
-         int status = GL30.glCheckFramebufferStatus(36160);
-         GL30.glBindFramebuffer(36160, 0);
+         int status = EffectDepthTarget.initialize(bodyDepthTex, bodyDepthFbo, width, height);
          if (status != 36053) {
             destroyBodyDepth();
             bodyDepthError = "target incomplete " + status;
@@ -2393,7 +2408,7 @@ public final class AfterburnerFx {
 
             byte var22;
             try {
-               GL30.glBindFramebuffer(36160, bodyDepthFbo);
+               GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, bodyDepthFbo);
                GL11.glViewport(0, 0, width, height);
                if (clearFirst) {
                   GL11.glDepthMask(true);
@@ -2424,7 +2439,7 @@ public final class AfterburnerFx {
             } catch (Throwable var26) {
                var22 = -1;
             } finally {
-               GL30.glBindFramebuffer(36160, previousFbo);
+               GL30.glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, previousFbo);
                GL11.glViewport(viewport[0], viewport[1], viewport[2], viewport[3]);
                GL11.glColorMask(previousColorMask.get(0) != 0, previousColorMask.get(1) != 0, previousColorMask.get(2) != 0, previousColorMask.get(3) != 0);
                GL11.glDepthMask(depthMask);
@@ -2489,19 +2504,8 @@ public final class AfterburnerFx {
       thrProjBuffer.clear();
       RenderSystem.getProjectionMatrix().get(thrProjBuffer);
       GL20.glUniformMatrix4fv(thrProj, false, thrProjBuffer);
-      Minecraft thrusterMc = Minecraft.getInstance();
-      int viewWidth = Math.max(1, thrusterMc.getWindow().getWidth());
-      int viewHeight = Math.max(1, thrusterMc.getWindow().getHeight());
-      AbstractTexture jetpackTexture = thrusterMc.getTextureManager().getTexture(JETPACK_TEXTURE);
-      int textureId = jetpackTexture.getId();
-      if (textureId != jetpackTextureId) {
-         jetpackTextureId = textureId;
-         jetpackTexture.setFilter(false, false);
-         MachProbe.event("jetpack_texture", "id=" + textureId);
-      }
-
       GL13.glActiveTexture(33984);
-      GL11.glBindTexture(3553, jetpackTextureId);
+      GL11.glBindTexture(GL11.GL_TEXTURE_2D, thrusterMeshTextured ? jetpackTextureId : 0);
       GL20.glUniform1i(thrTex, 0);
       GL20.glUniform1i(thrUseTex, thrusterMeshTextured ? 1 : 0);
       GL13.glActiveTexture(33985);
@@ -2545,15 +2549,15 @@ public final class AfterburnerFx {
             double wz = origin.z + scale * (right.z * cx + up.z * cy + axis.z * cz);
             double depth = (wx - camPos.x) * camForward.x + (wy - camPos.y) * camForward.y + (wz - camPos.z) * camForward.z;
             int bits = Float.floatToIntBits((float)(-depth));
-            int sortable = bits ^ (bits >> 31 | -2147483648);
-            thrusterSortKeys[tri] = (long)sortable << 12 | tri;
+            int sortable = bits ^ ((bits >> 31) & Integer.MAX_VALUE);
+            thrusterSortKeys[tri] = ((long)sortable << 32) | Integer.toUnsignedLong(tri);
          }
 
          Arrays.sort(thrusterSortKeys);
          thrusterSortBuffer.clear();
 
          for (int i = 0; i < triangles; i++) {
-            int tri = (int)(thrusterSortKeys[i] & 4095L);
+            int tri = (int)thrusterSortKeys[i];
             int base = tri * 36;
 
             for (int k = 0; k < 36; k++) {
@@ -2562,9 +2566,10 @@ public final class AfterburnerFx {
          }
 
          thrusterSortBuffer.flip();
-         GL15.glBindBuffer(34962, thrusterVboSolid);
-         GL15.glBufferSubData(34962, 0L, thrusterSortBuffer);
-         GL15.glBindBuffer(34962, 0);
+         int previousBuffer = GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING);
+         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, thrusterVboSolid);
+         GL15.glBufferSubData(GL15.GL_ARRAY_BUFFER, 0L, thrusterSortBuffer);
+         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, previousBuffer);
       }
    }
 
@@ -2578,6 +2583,8 @@ public final class AfterburnerFx {
       int program = GL20.glCreateProgram();
       GL20.glAttachShader(program, vs);
       GL20.glAttachShader(program, fs);
+      // Both shell passes use the same position attribute in the solid VAO.
+      GL20.glBindAttribLocation(program, 0, "aPos");
       GL20.glLinkProgram(program);
       if (GL20.glGetProgrami(program, 35714) == 0) {
          throw new IllegalStateException("link failed: " + GL20.glGetProgramInfoLog(program));
@@ -2590,7 +2597,7 @@ public final class AfterburnerFx {
 
    private static int compile(int type, String source) {
       int shader = GL20.glCreateShader(type);
-      GL20.glShaderSource(shader, source);
+      EffectShaders.setSource(shader, source);
       GL20.glCompileShader(shader);
       if (GL20.glGetShaderi(shader, 35713) == 0) {
          throw new IllegalStateException("compile failed: " + GL20.glGetShaderInfoLog(shader));

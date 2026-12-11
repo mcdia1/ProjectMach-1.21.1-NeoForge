@@ -4,7 +4,6 @@ import dev.local.elytraflightfx.client.MachProbe;
 import dev.local.elytraflightfx.client.RealisticFlight;
 import dev.local.elytraflightfx.client.SelfModelFallback;
 import java.util.Locale;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
@@ -37,7 +36,7 @@ public abstract class PlayerModelPoseMixin {
          flatten(accessor.projectmach$leftArm());
          flatten(accessor.projectmach$rightLeg());
          flatten(accessor.projectmach$leftLeg());
-      } else if (!RealisticFlight.isYsmModelHandled() && entity == Minecraft.getInstance().player) {
+      } else if (SelfModelFallback.isApplyingLocalPose(entity)) {
          float progress = Mth.clamp(SelfModelFallback.poseBlendProgress(), 0.0F, 1.0F);
          if (!(progress <= 0.002F)) {
             HumanoidModel<?> model = (HumanoidModel<?>)(Object)this;

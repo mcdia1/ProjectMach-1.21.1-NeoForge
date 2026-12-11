@@ -567,7 +567,9 @@ public final class RealisticFlight {
    }
 
    private static boolean ysmModelFlip() {
-      return !cfgBool(FxConfig.MANEUVER_YSM_MODEL_FLIP, true) ? false : ModList.get().isLoaded("yes_steve_model") || ModList.get().isLoaded("ysm");
+      return cfgBool(FxConfig.MANEUVER_YSM_MODEL_FLIP, true)
+         && (ModList.get().isLoaded("yes_steve_model") || ModList.get().isLoaded("ysm"))
+         && YsmModelCompat.renders(Minecraft.getInstance().player);
    }
 
    public static float getCamYaw(float partialTicks) {
