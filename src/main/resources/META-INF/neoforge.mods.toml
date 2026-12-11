@@ -1,0 +1,47 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "projectmach"
+version = "1.0.9"
+displayName = "ProjecT MACH"
+logoFile = "icon.png"
+# Original author (kept from the 1.20.1 Forge release)
+authors = "YppahnU982"
+# Original jar vendor (MANIFEST: Kiriha982) and porter information
+credits = "Original release vendor: Kiriha982. Ported to Minecraft 1.21.1 NeoForge by bilibili：Mortis_Mutsumi"
+# The mod works on a client without any other mod installed: its UI is its own panel system and its effects
+# are its own raw GL passes. Distant Horizons / Xaero / Oculus / Yes Steve Model are optional compatibility
+# touches only (soft mixins or reflection), never requirements.
+description = '''「任何足够先进的科技，都与魔法无异。」——亚瑟·克拉克
+
+Original author: YppahnU982 (original release vendor: Kiriha982)
+Ported to Minecraft 1.21.1 NeoForge by bilibili：Mortis_Mutsumi'''
+
+[[mixins]]
+config = "projectmach.mixins.json"
+
+[[mixins]]
+config = "projectmach.ysm.mixins.json"
+
+[[dependencies.projectmach]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.172,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.projectmach]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.projectmach]]
+modId = "curios"
+type = "optional"
+versionRange = "[9.0.0,)"
+ordering = "NONE"
+side = "BOTH"

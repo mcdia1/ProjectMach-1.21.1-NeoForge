@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.local.elytraflightfx.mixin.ysm",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "YsmGlideAnimationMixin",
+    "YsmModelMatrixMixin",
+    "YsmVariableEvalMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
