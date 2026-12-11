@@ -102,7 +102,9 @@ public final class AfterburnerFx {
    private static int boostBurstDelayTicks;
    private static final int BOOST_BURST_DELAY_TICKS = 3;
    private static int boostFlameTicks;
+   // Engine deployment controls boost timing and audio independently of the equipped shell.
    private static double reveal;
+   private static float equippedShellReveal;
    private static final float[] THRUSTER_BOXES = new float[]{
       -3.5F,
       2.0F,
@@ -998,12 +1000,15 @@ public final class AfterburnerFx {
                }
             }
 
+            boolean wornInFlight = player.isFallFlying() && ElytraPhysics.wearingUnit(player);
+            equippedShellReveal = jetpackOn && wornInFlight ? Math.min(1.0F, equippedShellReveal + 0.1F) : 0.0F;
             if (!placing && !jetpackOn) {
                reveal = 0.0;
             }
             if (!placing && (countingDown || Stage3Sequence.isBurning())) {
                double keep = countingDown ? Stage3Sequence.modelWireKeep(0.0F) : 0.0;
                reveal = Math.min(reveal, keep);
+               equippedShellReveal = Math.min(equippedShellReveal, (float)keep);
                plume = Math.min(plume, keep);
                target = Math.min(target, keep);
             }
@@ -1030,13 +1035,14 @@ public final class AfterburnerFx {
                capturePilotDepth(entityStage, event.getPartialTick().getGameTimeDeltaPartialTick(false));
             }
          } else if (event.getStage() == Stage.AFTER_LEVEL) {
-            if (!(draw <= 0.01) || !(plume <= 0.01) || !(reveal <= 0.01)) {
+            float shellReveal = revealStrength();
+            if (draw > 0.01 || plume > 0.01 || shellReveal > 0.01F) {
                Minecraft mc = Minecraft.getInstance();
                LocalPlayer player = mc.player;
                if (player != null && mc.level != null && (mc.screen == null || EffectEditMode.isActive()) && !mc.isPaused()) {
                   if (mc.options == null || !mc.options.getCameraType().isFirstPerson()) {
                      boolean drawShockwave = draw > 0.01 && (!FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_SHOCKWAVES.get());
-                     if (reveal > 0.01 || plume > 0.01 || drawShockwave) {
+                     if (shellReveal > 0.01F || plume > 0.01 || drawShockwave) {
                         RenderSystem.assertOnRenderThread();
                         if (ensureInitialized()) {
                            drawCallsThisFrame++;
@@ -1132,7 +1138,7 @@ public final class AfterburnerFx {
                                  double airspeed = player.getDeltaMovement().length();
                                  double shakeRamp = Math.min(1.0, Math.max(0.0, (airspeed - 1.2) / 8.0));
                                  double packShake = DabrBoost.getStage() == 3 ? 0.0 : 0.0215 * shakeRamp;
-                                 if ((reveal > 0.01 || plume > 0.01) && packShake > 1.0E-4) {
+                                 if ((shellReveal > 0.01F || plume > 0.01) && packShake > 1.0E-4) {
                                     double shakeTime = time * 0.05;
                                     frameOrigin = frameOrigin.add(
                                           frameRight.scale((Math.sin(shakeTime * 80.0) * 0.5 + Math.sin(shakeTime * 134.0) * 0.25) * packShake)
@@ -1210,7 +1216,7 @@ public final class AfterburnerFx {
                                           LOG.info(
                                              "[projectmach] od_pack reveal={} plume={} draw={} sceneDepth={} modelSpace={} view={} fov={} camType={}",
                                              new Object[]{
-                                                fmt(reveal),
+                                                fmt(shellReveal),
                                                 fmt(plume),
                                                 fmt(draw),
                                                 passSceneDepth,
@@ -1224,12 +1230,13 @@ public final class AfterburnerFx {
                                     }
 
                                     SceneTint.update();
-                                    if (reveal > 0.01 && thrusterProgram > 0) {
+                                    if (shellReveal > 0.01F && thrusterProgram > 0) {
                                        Vec3 thrusterOffset = EffectOffsets.raw("thruster");
                                        Vec3 thrusterOrigin = frameOrigin.add(frameRight.scale(thrusterOffset.x))
                                           .add(frameNormal.scale(thrusterOffset.y))
                                           .add(frameUp.scale(thrusterOffset.z));
                                        drawThruster(
+                                          shellReveal,
                                           frameCamPos,
                                           thrusterOrigin,
                                           frameNormal.scale(-1.0),
@@ -1656,7 +1663,7 @@ public final class AfterburnerFx {
    }
 
    public static float revealStrength() {
-      return (float)reveal;
+      return Math.max(equippedShellReveal, (float)reveal);
    }
 
    public static void setRemoteSceneDepth(int texture, int width, int height) {
@@ -1782,7 +1789,6 @@ public final class AfterburnerFx {
          double sunAngle = mc.level.getTimeOfDay((float)(time - mc.level.getGameTime())) * Math.PI * 2.0;
          Vec3 sunWorld = new Vec3(Math.sin(sunAngle), Math.max(Math.cos(sunAngle), 0.22), 0.0).normalize();
          double savedPlume = plume;
-         double savedReveal = reveal;
          double savedScale = thrusterScale;
          int savedSceneDepth = passSceneDepth;
          int savedPlumeDepth = passPlumeDepth;
@@ -1796,7 +1802,7 @@ public final class AfterburnerFx {
          boolean var65;
          try {
             plume = plumeStrength;
-            reveal = overdrive || !jetpackVisualsEnabled() ? 0.0 : revealStrength;
+            float shellReveal = overdrive || !jetpackVisualsEnabled() ? 0.0F : revealStrength;
             thrusterScale = EffectOffsets.scale("thruster");
             passSceneDepth = remoteSceneDepth;
             passPlumeDepth = remoteSceneDepth;
@@ -1809,8 +1815,9 @@ public final class AfterburnerFx {
             passLightDir = rotateVec(sunWorld, inv);
             passSkyDir = rotateVec(new Vec3(0.0, 1.0, 0.0), inv);
             remoteOverdrivePalette = overdrive;
-            if (reveal > 0.01 && thrusterProgram > 0) {
+            if (shellReveal > 0.01F && thrusterProgram > 0) {
                drawThruster(
+                  shellReveal,
                   frameCamPos,
                   thrusterOrigin,
                   frameNormal.scale(-1.0),
@@ -1870,7 +1877,6 @@ public final class AfterburnerFx {
             var65 = true;
          } finally {
             plume = savedPlume;
-            reveal = savedReveal;
             thrusterScale = savedScale;
             passSceneDepth = savedSceneDepth;
             passPlumeDepth = savedPlumeDepth;
@@ -2470,6 +2476,7 @@ public final class AfterburnerFx {
    }
 
    private static void drawThruster(
+      float shellReveal,
       Vec3 camPos,
       Vec3 origin,
       Vec3 axis,
@@ -2492,7 +2499,7 @@ public final class AfterburnerFx {
       GL20.glUniform3f(thrRight, (float)right.x, (float)right.y, (float)right.z);
       GL20.glUniform3f(thrUp, (float)up.x, (float)up.y, (float)up.z);
       GL20.glUniform3f(thrAxis, (float)axis.x, (float)axis.y, (float)axis.z);
-      GL20.glUniform1f(thrReveal, (float)reveal);
+      GL20.glUniform1f(thrReveal, shellReveal);
       GL20.glUniform1f(thrTime, (float)(time * 0.05));
       GL20.glUniform1f(thrScale, (float)thrusterScale);
       GL20.glUniform1f(thrLight, worldLight);
@@ -2517,7 +2524,7 @@ public final class AfterburnerFx {
       GL20.glUniform3f(thrSkyDir, (float)passSkyDir.x, (float)passSkyDir.y, (float)passSkyDir.z);
       GL20.glUniform1f(thrMach, (float)passMach);
       sortThrusterTriangles(camPos, camForward, origin, axis, right, up, thrusterScale);
-      if (reveal < 0.999) {
+      if (shellReveal < 0.999F) {
          GL20.glUniform1i(thrWire, 1);
          GL11.glBlendFunc(1, 1);
          GL30.glBindVertexArray(thrusterVaoWire);
