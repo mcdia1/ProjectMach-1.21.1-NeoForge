@@ -1,0 +1,597 @@
+1.20.1 SRG	1.20.1 Mojang	原始混淆声明样本（所属类、名称、方法描述符）
+f_102809_	hat	fbs l 
+f_102811_	rightArm	fbs n 
+f_102812_	leftArm	fbs o 
+f_102813_	rightLeg	fbs p 
+f_102814_	leftLeg	fbs q 
+f_104203_	xRot	fee e 
+f_104204_	yRot	fee f 
+f_104205_	zRot	fee g 
+f_108566_	leftImpulse	fiw a 
+f_108585_	yBob	fiy cp 
+f_108586_	xBob	fiy cq 
+f_108587_	yBobO	fiy cr 
+f_108588_	xBobO	fiy cs 
+f_108617_	connection	fiy cl 
+f_108618_	input	fiy cm 
+f_109438_	lastViewDistance	fjv an 
+f_11674_	ARMOR_EQUIP_ELYTRA	amh ae 
+f_118083_	NO_OVERLAY	fum d 
+f_119573_	volume	fxg d 
+f_119574_	pitch	fxg e 
+f_119575_	x	fxg f 
+f_119576_	y	fxg g 
+f_119577_	z	fxg h 
+f_119578_	looping	fxg i 
+f_119579_	delay	fxg j 
+f_119580_	attenuation	fxg k 
+f_119582_	relative	fxg l 
+f_12490_	UI_BUTTON_CLICK	amh yo 
+f_151000_	COPPER_BLOCK	cgc ax 
+f_151052_	COPPER_INGOT	cgc nS 
+f_152499_	POWDER_SNOW	cpo qC 
+f_19620_	LEVITATION	bfc y 
+f_19789_	fallDistance	bfj aa 
+f_19794_	noPhysics	bfj ae 
+f_19797_	tickCount	bfj ag 
+f_19811_	noCulling	bfj as 
+f_19854_	xo	bfj J 
+f_19855_	yo	bfj K 
+f_19856_	zo	bfj L 
+f_19859_	yRotO	bfj M 
+f_19860_	xRotO	bfj N 
+f_19862_	horizontalCollision	bfj O 
+f_19863_	verticalCollision	bfj P 
+f_201939_	verticalCollisionBelow	bfj Q 
+f_20883_	yBodyRot	bfz aV 
+f_20884_	yBodyRotO	bfz aW 
+f_20885_	yHeadRot	bfz aX 
+f_20886_	yHeadRotO	bfz aY 
+f_220224_	ECHO_SHARD	cgc wu 
+f_231481_	value	enq k 
+f_252403_	ZP	a f 
+f_252529_	XP	a b 
+f_267362_	walkAnimation	bfz aR 
+f_268549_	IS_FALL	amy m 
+f_268576_	FLY_INTO_WALL	beq l 
+f_279569_	CREATIVE_MODE_TAB	jc n 
+f_286979_	GENERIC_KILL	beq R 
+f_35935_	flying	byl b 
+f_35974_	items	byn i 
+f_35976_	offhand	byn k 
+f_36078_	experienceLevel	byo ce 
+f_41583_	EMPTY	cfz b 
+f_41912_	GOLD_BLOCK	cgc ay 
+f_41913_	IRON_BLOCK	cgc aw 
+f_41959_	DIAMOND_BLOCK	cgc az 
+f_41999_	OBSIDIAN	cgc ei 
+f_42009_	CHEST	cgc er 
+f_42065_	BEACON	cgc gk 
+f_42104_	DRAGON_EGG	cgc fT 
+f_42110_	EMERALD_BLOCK	cgc fW 
+f_42200_	COAL_BLOCK	cgc aq 
+f_42265_	SHULKER_BOX	cgc iG 
+f_42411_	BOW	cgc nG 
+f_42413_	COAL	cgc nI 
+f_42414_	CHARCOAL	cgc nJ 
+f_42416_	IRON_INGOT	cgc nQ 
+f_42417_	GOLD_INGOT	cgc nU 
+f_42418_	NETHERITE_INGOT	cgc nV 
+f_42448_	LAVA_BUCKET	cgc pM 
+f_42515_	DRIED_KELP_BLOCK	cgc pZ 
+f_42585_	BLAZE_ROD	cgc rr 
+f_42593_	BLAZE_POWDER	cgc rz 
+f_42683_	DRAGON_HEAD	cgc tw 
+f_42686_	NETHER_STAR	cgc ty 
+f_42695_	PRISMARINE_SHARD	cgc tE 
+f_42714_	PHANTOM_MEMBRANE	cgc uW 
+f_42716_	HEART_OF_THE_SEA	cgc uY 
+f_42735_	DRAGON_BREATH	cgc ut 
+f_42754_	CRYING_OBSIDIAN	cgc vG 
+f_42791_	NETHERITE_BLOCK	cgc aA 
+f_45578_	x	clt e 
+f_45579_	z	clt f 
+f_46133_	RULE_KEEPINVENTORY	cmi d 
+f_46428_	OVERWORLD	cmm h 
+f_46429_	NETHER	cmm i 
+f_46430_	END	cmm j 
+f_62326_	FULL	dec n 
+f_78182_	ROOT	dyw l 
+f_82478_	ZERO	eei b 
+f_82479_	x	eei c 
+f_82480_	y	eei d 
+f_82481_	z	eei e 
+f_83915_	width	egv c 
+f_83916_	height	egv d 
+f_83920_	frameBufferId	egv h 
+f_85817_	POSITION_TEX	eih q 
+f_8906_	connection	aig c 
+f_8924_	server	aig d 
+f_8941_	gameMode	aig e 
+f_90557_	xRot	emz j 
+f_90558_	yRot	emz k 
+f_90559_	rotation	emz l 
+f_91060_	levelRenderer	enn f 
+f_91062_	font	enn h 
+f_91063_	gameRenderer	enn j 
+f_91065_	gui	enn l 
+f_91066_	options	enn m 
+f_91069_	gameDirectory	enn p 
+f_91072_	gameMode	enn r 
+f_91073_	level	enn s 
+f_91074_	player	enn t 
+f_91076_	crosshairPickEntity	enn v 
+f_91077_	hitResult	enn w 
+f_91080_	screen	enn z 
+f_92062_	hideGui	enr Z 
+f_92085_	keyUp	enr x 
+f_92086_	keyLeft	enr y 
+f_92087_	keyDown	enr z 
+f_92088_	keyRight	enr A 
+f_92089_	keyJump	enr B 
+f_92090_	keyShift	enr C 
+f_92091_	keySprint	enr D 
+f_92103_	keyTogglePerspective	enr P 
+f_9445_	FORCED	aik d 
+f_9449_	UNKNOWN	aik h 
+f_96541_	minecraft	euq f 
+f_96543_	width	euq g 
+f_96544_	height	euq h 
+f_96547_	font	euq i 
+f_9736_	clientIsFloating	aiy G 
+f_9737_	aboveGroundTickCount	aiy H 
+f_9743_	player	aiy b 
+f_9753_	firstGoodX	aiy q 
+f_9754_	firstGoodY	aiy r 
+f_9755_	firstGoodZ	aiy s 
+f_9756_	lastGoodX	aiy t 
+f_9757_	lastGoodY	aiy u 
+f_9758_	lastGoodZ	aiy v 
+m_104315_	copyFrom	fee a (Lfee;)V
+m_104459_	updateViewCenter	feu e (II)V
+m_104630_	addPlayer	few a (ILfiv;)V
+m_104805_	getSkyDarken	few g (F)F
+m_104949_	getPlayerInfo	fex a (Ljava/util/UUID;)Lffb;
+m_104955_	send	fex a (Luo;)V
+m_105142_	getOnlinePlayers	fex i ()Ljava/util/Collection;
+m_105286_	getPickRange	ffa c ()F
+m_105312_	getProfile	ffb a ()Lcom/mojang/authlib/GameProfile;
+m_108960_	safeGetUniform	fjn b (Ljava/lang/String;)Lehs;
+m_109087_	pick	fjq a (F)V
+m_109089_	renderLevel	fjq a (FJLeij;)V
+m_109117_	bobHurt	fjq a (Leij;F)V
+m_109138_	bobView	fjq b (Leij;F)V
+m_109153_	getMainCamera	fjq m ()Lemz;
+m_109314_	renderHandsWithItems	fjt a (FLeij;Lfjx$a;Lfiy;I)V
+m_109541_	getLightColor	fjv a (Lclp;Lgu;)I
+m_109885_	pack	fjw a (II)I
+m_109911_	endBatch	fjx$a b ()V
+m_109912_	endBatch	fjx$a a (Lfkf;)V
+m_110023_	process	fka a (F)V
+m_110025_	resize	fka a (II)V
+m_110074_	getEffect	fkb b ()Lfjn;
+m_110104_	bufferSource	fkd b ()Lfjx$a;
+m_110504_	lines	fkf x ()Lfkf;
+m_11259_	getPlayer	alk a (Ljava/util/UUID;)Laig;
+m_11312_	getViewDistance	alk p ()I
+m_11314_	getPlayers	alk t ()Ljava/util/List;
+m_114382_	getRenderer	fow a (Lbfj;)Lfox;
+m_114384_	render	fow a (Lbfj;DDDFFLeij;Lfjx;I)V
+m_114394_	getPackedLightCoords	fow a (Lbfj;F)I
+m_11660_	getLocation	amg a ()Lacq;
+m_117118_	renderArmorPiece	fsw a (Leij;Lfjx;Lbfz;Lbfo;ILfbs;)V
+m_117960_	setFilter	fug a (ZZ)V
+m_117963_	getId	fug a ()I
+m_118506_	getTexture	fuw b (Lacq;)Lfug;
+m_119609_	stop	fxh n ()V
+m_119755_	forUI	fxt a (Lamg;FF)Lfxt;
+m_120367_	play	fzc a (Lfxy;)V
+m_120399_	stop	fzc b (Lfxy;)V
+m_120403_	isActive	fzc c (Lfxy;)Z
+m_122169_	set	gu$a b (DDD)Lgu$a;
+m_123341_	getX	hz u ()I
+m_123342_	getY	hz v ()I
+m_123343_	getZ	hz w ()I
+m_128347_	putDouble	qr a (Ljava/lang/String;D)V
+m_128356_	putLong	qr a (Ljava/lang/String;J)V
+m_128359_	putString	qr a (Ljava/lang/String;Ljava/lang/String;)V
+m_128365_	put	qr a (Ljava/lang/String;Lrk;)Lrk;
+m_128379_	putBoolean	qr a (Ljava/lang/String;Z)V
+m_128405_	putInt	qr a (Ljava/lang/String;I)V
+m_128423_	get	qr c (Ljava/lang/String;)Lrk;
+m_128441_	contains	qr e (Ljava/lang/String;)Z
+m_128451_	getInt	qr h (Ljava/lang/String;)I
+m_128454_	getLong	qr i (Ljava/lang/String;)J
+m_128456_	isEmpty	qr g ()Z
+m_128459_	getDouble	qr k (Ljava/lang/String;)D
+m_128461_	getString	qr l (Ljava/lang/String;)Ljava/lang/String;
+m_128469_	getCompound	qr p (Ljava/lang/String;)Lqr;
+m_128471_	getBoolean	qr q (Ljava/lang/String;)Z
+m_128473_	remove	qr r (Ljava/lang/String;)V
+m_129783_	overworld	net.minecraft.server.MinecraftServer D ()Laif;
+m_129785_	getAllLevels	net.minecraft.server.MinecraftServer F ()Ljava/lang/Iterable;
+m_129792_	isSingleplayer	net.minecraft.server.MinecraftServer O ()Z
+m_129843_	getWorldPath	net.minecraft.server.MinecraftServer a (Ldyw;)Ljava/nio/file/Path;
+m_129880_	getLevel	net.minecraft.server.MinecraftServer a (Lacp;)Laif;
+m_129889_	getAdvancements	net.minecraft.server.MinecraftServer az ()Ladc;
+m_129903_	getAverageTickTime	net.minecraft.server.MinecraftServer aL ()F
+m_129910_	getWorldData	net.minecraft.server.MinecraftServer aU ()Ldze;
+m_129921_	getTickCount	net.minecraft.server.MinecraftServer ag ()I
+m_130072_	writeUtf	sf a (Ljava/lang/String;I)Lsf;
+m_130077_	writeUUID	sf a (Ljava/util/UUID;)Lsf;
+m_130130_	writeVarInt	sf d (I)Lsf;
+m_130136_	readUtf	sf e (I)Ljava/lang/String;
+m_130242_	readVarInt	sf m ()I
+m_130259_	readUUID	sf o ()Ljava/util/UUID;
+m_130938_	withStyle	tj a (Ljava/util/function/UnaryOperator;)Ltj;
+m_130940_	withStyle	tj a (Ln;)Ltj;
+m_131150_	withFont	ts a (Lacq;)Lts;
+m_132519_	getEntity	wl a (Lcmm;)Lbfj;
+m_133192_	getId	xy a ()I
+m_133545_	getId	ys a ()I
+m_135782_	location	acp a ()Lacq;
+m_135815_	getPath	acq a ()Ljava/lang/String;
+m_135827_	getNamespace	acq b ()Ljava/lang/String;
+m_135988_	award	acy a (Lae;Ljava/lang/String;)Z
+m_136041_	getAdvancement	adc a (Lacq;)Lae;
+m_137550_	getMillis	ac b ()J
+m_14008_	clamp	apa a (DDD)D
+m_14036_	clamp	apa a (FFF)F
+m_14045_	clamp	apa a (III)I
+m_14089_	cos	apa b (F)F
+m_14107_	floor	apa a (D)I
+m_14121_	approach	apa d (FFF)F
+m_14177_	wrapDegrees	apa g (F)F
+m_14179_	lerp	apa i (FFF)F
+m_14189_	rotLerp	apa j (FFF)F
+m_141937_	getMinBuildHeight	aim C_ ()I
+m_141991_	unsetDefaultColor	eii k ()V
+m_146892_	getEyePosition	bfj bm ()Leei;
+m_146902_	chunkPosition	bfj dk ()Lclt;
+m_146903_	getBlockX	bfj dm ()I
+m_146907_	getBlockZ	bfj ds ()I
+m_146908_	getYRot	bfj dy ()F
+m_146909_	getXRot	bfj dA ()F
+m_146922_	setYRot	bfi a_ (F)V
+m_146926_	setXRot	bfi b_ (F)V
+m_150109_	getInventory	byo fN ()Lbyn;
+m_150110_	getAbilities	byo fO ()Lbyl;
+m_150930_	is	cfz a (Lcfu;)Z
+m_151558_	getMaxBuildHeight	cmo aj ()I
+m_165921_	lerp	eei a (Leei;D)Leei;
+m_166779_	begin	eie a (Leio$b;Leio;)V
+m_171642_	removeEntity	few a (ILbfj$c;)V
+m_173046_	getName	fkb a ()Ljava/lang/String;
+m_173186_	mode	fkf J ()Leio$b;
+m_173348_	getUniform	fki a (Ljava/lang/String;)Leia;
+m_183634_	resetFallDistance	aig n ()V
+m_18695_	isSameThread	bcn bl ()Z
+m_188501_	nextFloat	apf i ()F
+m_193772_	getEffectiveRenderDistance	enr ax ()I
+m_195717_	getX	wd a ()I
+m_195718_	getZ	wd c ()I
+m_19749_	getOwner	bfg s ()Lbfz;
+m_19879_	getId	bfj af ()I
+m_19884_	turn	bfj b (DD)V
+m_19907_	pick	bfj a (DFZ)Leeg;
+m_20068_	isNoGravity	bfj aR ()Z
+m_20069_	isInWater	bfj aV ()Z
+m_20077_	isInLava	bfj bi ()Z
+m_20089_	getPose	bfj al ()Lbgl;
+m_20096_	onGround	bfj ay ()Z
+m_20146_	getAirSupply	bfj cf ()I
+m_20147_	isInvulnerable	bfj co ()Z
+m_20148_	getUUID	bfj ct ()Ljava/util/UUID;
+m_20154_	getLookAngle	bfj bD ()Leei;
+m_20159_	isPassenger	bfj bM ()Z
+m_20182_	position	bfj dg ()Leei;
+m_20183_	blockPosition	bfj di ()Lgu;
+m_20184_	getDeltaMovement	bfj dl ()Leei;
+m_20185_	getX	bfj dn ()D
+m_20186_	getY	bfj dp ()D
+m_20188_	getEyeY	bfj dr ()D
+m_20189_	getZ	bfj dt ()D
+m_20191_	getBoundingBox	bfj cE ()Leed;
+m_20194_	getServer	bfj cI ()Lnet/minecraft/server/MinecraftServer;
+m_20234_	setId	bfj e (I)V
+m_20242_	setNoGravity	bfj e (Z)V
+m_20252_	getViewVector	bfj f (F)Leei;
+m_20256_	setDeltaMovement	bfj f (Leei;)V
+m_20299_	getEyePosition	bfj j (F)Leei;
+m_20318_	getPosition	bfj l (F)Leei;
+m_20331_	setInvulnerable	bfj m (Z)V
+m_203334_	value	he a ()Ljava/lang/Object;
+m_20334_	setDeltaMovement	bfj o (DDD)V
+m_204166_	getBiome	cmp s (Lgu;)Lhe;
+m_21023_	hasEffect	bfz a (Lbey;)Z
+m_21206_	getOffhandItem	bfz eP ()Lcfz;
+m_21211_	getUseItem	bfz fk ()Lcfz;
+m_21223_	getHealth	bfz er ()F
+m_21224_	isDeadOrDying	bfz es ()Z
+m_21255_	isFallFlying	bfz fr ()Z
+m_21256_	getFallFlyingTicks	bfz fs ()I
+m_21323_	updateFallFlying	bfz C ()V
+m_21324_	getAttackAnim	bfz x (F)F
+m_213713_	getResource	ako getResource (Lacq;)Ljava/util/Optional;
+m_213877_	isRemoved	bfj dD ()Z
+m_214096_	getBaseHeight	ddy a (IILdhk$a;Lcmo;Ldhy;)I
+m_214994_	randomState	aid i ()Ldhy;
+m_215508_	openAsReader	akv e ()Ljava/io/BufferedReader;
+m_216327_	create	apf a ()Lapf;
+m_231175_	end	eie d ()Leie$b;
+m_231202_	drawWithShader	eif a (Leie$b;)V
+m_231514_	set	enq a (Ljava/lang/Object;)V
+m_231551_	get	enq c ()Ljava/lang/Object;
+m_231837_	fov	enr ac ()Lenq;
+m_231984_	renderDistance	enr d ()Lenq;
+m_234316_	getBrightness	fjw a (Ldfk;I)F
+m_234335_	entityTranslucentEmissive	fkf d (Lacq;Z)Lfkf;
+m_235150_	createUnseededRandom	fxy t ()Lapf;
+m_237113_	literal	sw b (Ljava/lang/String;)Ltj;
+m_237115_	translatable	sw c (Ljava/lang/String;)Ltj;
+m_246326_	accept	cef$e a (Lcml;)V
+m_252775_	getLeftVector	emz n ()Lorg/joml/Vector3f;
+m_252781_	mulPose	eij a (Lorg/joml/Quaternionf;)V
+m_252880_	translate	eij a (FFF)V
+m_252922_	pose	eij$a a ()Lorg/joml/Matrix4f;
+m_252943_	normal	eij$a b ()Lorg/joml/Matrix3f;
+m_252961_	rotation	a rotation (F)Lorg/joml/Quaternionf;
+m_252977_	rotationDegrees	a rotationDegrees (F)Lorg/joml/Quaternionf;
+m_252986_	vertex	ein a (Lorg/joml/Matrix4f;FFF)Lein;
+m_253028_	getUpVector	emz m ()Lorg/joml/Vector3f;
+m_253058_	getLookVector	emz l ()Lorg/joml/Vector3f;
+m_253121_	rotation	emz f ()Lorg/joml/Quaternionf;
+m_257501_	displayItems	cef$a a (Lcef$b;)Lcef$a;
+m_257652_	build	cef$a d ()Lcef;
+m_257737_	icon	cef$a a (Ljava/util/function/Supplier;)Lcef$a;
+m_257941_	title	cef$a a (Lsw;)Lcef$a;
+m_260875_	getFps	enn m ()I
+m_262824_	createVariableRangeEvent	amg a (Lacq;)Lamg;
+m_266425_	getDurabilityForType	cdk a (Lcdj$a;)I
+m_267566_	update	bgz a (FF)V
+m_267689_	updateWalkAnimation	bfz v (F)V
+m_267731_	speed	bgz a ()F
+m_267756_	position	bgz b ()F
+m_269533_	is	ben a (Lanl;)Z
+m_274561_	containing	gu a (DDD)Lgu;
+m_276093_	is	ben a (Lacp;)Z
+m_280024_	fillGradient	eox b (IIIIII)V
+m_280056_	drawString	eox a (Leov;Ljava/lang/String;IIIZ)I
+m_280163_	blit	eox a (Lacq;IIFFIIII)V
+m_280168_	pose	eox c ()Leij;
+m_280218_	blit	eox a (Lacq;IIIIII)V
+m_280246_	setColor	eox a (FFFF)V
+m_280262_	flush	eox e ()V
+m_280411_	blit	eox a (Lacq;IIIIFFIIII)V
+m_280509_	fill	eox a (IIIII)V
+m_280525_	getHighestFilledSectionIndex	ddx a ()I
+m_280555_	blocksMotion	dca$a d ()Z
+m_280588_	enableScissor	eox c (IIII)V
+m_280614_	drawString	eox a (Leov;Lsw;IIIZ)I
+m_280618_	disableScissor	eox f ()V
+m_280637_	renderOutline	eox b (IIIII)V
+m_284548_	serverLevel	aig x ()Laif;
+m_288197_	sendSuccess	ds a (Ljava/util/function/Supplier;Z)V
+m_36319_	tryToStartFallFlying	byo fS ()Z
+m_36320_	startFallFlying	byo fT ()V
+m_36321_	stopFallFlying	byo fU ()V
+m_37251_	shootFromRotation	bzg a (Lbfj;FFFFF)V
+m_37304_	getEntityHitResult	bzh a (Lcmm;Lbfj;Leei;Leei;Leed;Ljava/util/function/Predicate;)Leef;
+m_41487_	stacksTo	cfu$a a (I)Lcfu$a;
+m_41613_	getCount	cfz L ()I
+m_41619_	isEmpty	cfz b ()Z
+m_41720_	getItem	cfz d ()Lcfu;
+m_41774_	shrink	cfz h (I)V
+m_41777_	copy	cfz p ()Lcfz;
+m_41783_	getTag	cfz v ()Lqr;
+m_41784_	getOrCreateTag	cfz w ()Lqr;
+m_41786_	getHoverName	cfz y ()Lsw;
+m_43929_	of	ciz a ([Lcml;)Lciz;
+m_45517_	getBrightness	clp a (Lcmv;Lgu;)I
+m_45527_	canSeeSky	clp g (Lgu;)Z
+m_45547_	clip	cls a (Lclv;)Leee;
+m_45589_	asLong	clt c (II)J
+m_46207_	getBoolean	cmi b (Lcmi$e;)Z
+m_46467_	getGameTime	cmm V ()J
+m_46469_	getGameRules	cmm X ()Lcmi;
+m_46471_	isRaining	cmm Z ()Z
+m_46472_	dimension	cmm ac ()Lacp;
+m_46803_	getMaxLocalRawBrightness	cmp z (Lgu;)I
+m_46805_	hasChunkAt	cmp A (Lgu;)Z
+m_46942_	getTimeOfDay	cmt f (F)F
+m_47554_	getBaseTemperature	cnk g ()F
+m_5462_	getLevelName	dyt g ()Ljava/lang/String;
+m_5483_	vertex	eig a (DDD)Lein;
+m_5518_	getLightEngine	aim s_ ()Ldwt;
+m_5563_	hasChunk	aid b (II)Z
+m_5585_	getHead	fbn d ()Lfee;
+m_5601_	normal	eig a (FFF)Lein;
+m_5616_	setYHeadRot	bfj n (F)V
+m_5661_	displayClientMessage	aig a (Lsw;Z)V
+m_5675_	getViewYRot	bfj h (F)F
+m_5686_	getViewXRot	bfj g (F)F
+m_5736_	getSeaLevel	aim t_ ()I
+m_5752_	endVertex	eie e ()V
+m_5776_	isClientSide	aim r_ ()Z
+m_5805_	set	ehs a (FFFF)V
+m_5830_	isInWall	bfj bt ()Z
+m_5833_	isSpectator	aig G_ ()Z
+m_5885_	getHeight	ddx a (Ldhk$a;II)I
+m_5889_	set	ehs a (FFF)V
+m_5891_	getSound	fxg b ()Lfxv;
+m_5985_	set	ehs a (F)V
+m_6000_	shouldRender	bfj k (DDD)Z
+m_6034_	setPos	bfi e (DDD)V
+m_6042_	dimensionType	aim x_ ()Ldfk;
+m_6050_	mouseScrolled	epb a (DDD)Z
+m_60713_	is	dca$a a (Lcpn;)Z
+m_60795_	isAir	dca$a i ()Z
+m_60812_	getCollisionShape	dca$a k (Lcls;Lgu;)Lefb;
+m_60819_	getFluidState	dca$a u ()Ldxe;
+m_6082_	getName	cdk e ()Ljava/lang/String;
+m_6087_	isPickable	bfj bo ()Z
+m_6117_	isUsingItem	bfz fi ()Z
+m_6122_	color	eie a (IIII)Lein;
+m_61955_	getMinX	dds e ()D
+m_61956_	getMinZ	dds f ()D
+m_61957_	getMaxX	dds g ()D
+m_61958_	getMaxZ	dds h ()D
+m_6230_	getRepairIngredient	cdk d ()Lciz;
+m_6299_	getBuffer	fjx getBuffer (Lfkf;)Lein;
+m_6348_	mouseReleased	epb b (DDI)Z
+m_6375_	mouseClicked	eiu a (DDI)Z
+m_6425_	getFluidState	aim b_ (Lgu;)Ldxe;
+m_6426_	copy	qo d ()Lrk;
+m_6443_	getEntitiesOfClass	cmd a (Ljava/lang/Class;Leed;Ljava/util/function/Predicate;)Ljava/util/List;
+m_6478_	move	bfj a (Lbgf;Leei;)V
+m_6494_	render	fpb$1 a (Leij;Lfjx;ILbfj;FFFFFF)V
+m_6625_	below	gu c (I)Lgu;
+m_6646_	getEnchantmentValue	cdk a ()I
+m_6649_	getKnockbackResistance	cdk g ()F
+m_6651_	getToughness	cdk f ()F
+m_6662_	getType	eee c ()Leeg$a;
+m_6686_	shoot	byu c (DDDFF)V
+m_6749_	giveExperienceLevels	aig c (I)V
+m_6761_	hasPermission	ds c (I)Z
+m_6775_	resolve	fxg a (Lfzc;)Lfzd;
+m_6815_	getEntity	aif a (I)Lbfj;
+m_6844_	getItemBySlot	bfz c (Lbfo;)Lcfz;
+m_6846_	getPlayerList	ahe ac ()Lalk;
+m_6853_	setOnGround	bfj c (Z)V
+m_6857_	getWorldBorder	aim w_ ()Ldds;
+m_6885_	onUpdateAbilities	aig w ()V
+m_6907_	players	aif v ()Ljava/util/List;
+m_6924_	getHeight	aim a (Ldhk$a;II)I
+m_6973_	setupAnim	fab a (Lbfj;FFFFF)V
+m_7043_	isPauseScreen	eti az_ ()Z
+m_7120_	uv2	eig b (II)Lein;
+m_7122_	overlayCoords	eig a (II)Lein;
+m_7131_	getChunkNow	aid a (II)Ldei;
+m_7232_	hasChunk	aim b (II)Z
+m_7328_	getSeed	aif A ()J
+m_7344_	getEquipSound	cdk b ()Lamg;
+m_7366_	getDefenseForType	cdk b (Lcdj$a;)I
+m_7373_	appendHoverText	cdi a (Lcfz;Lcmm;Ljava/util/List;Lchq;)V
+m_7379_	onClose	elm aw_ ()V
+m_7404_	defaultColor	eii b (IIII)V
+m_7421_	uv	eig a (FF)Lein;
+m_7438_	getAttenuation	fxg k ()Lfxy$a;
+m_7445_	getSkyDarken	aim v_ ()I
+m_7494_	above	gu c ()Lgu;
+m_7495_	below	gu d ()Lgu;
+m_7500_	isCreative	aig f ()Z
+m_7523_	setupRotations	fnx a (Lbfz;Leij;FFF)V
+m_7587_	getChunk	aid a (IILdec;Z)Lddx;
+m_76178_	isEmpty	dxe c ()Z
+m_7654_	getServer	aif n ()Lnet/minecraft/server/MinecraftServer;
+m_7726_	getChunkSource	aif J ()Ldeb;
+m_7755_	getName	beb Z ()Lsw;
+m_7766_	getDelay	fxg e ()I
+m_7767_	canPlaySound	fxl s ()Z
+m_7769_	getVolume	fxg f ()F
+m_7772_	getX	fxg h ()D
+m_7775_	isLooping	fxg d ()Z
+m_7778_	getZ	fxg j ()D
+m_7780_	getY	fxg i ()D
+m_7783_	getPitch	fxg g ()F
+m_7784_	canStartSilent	fxl r ()Z
+m_7788_	tick	fxl q ()V
+m_7796_	isRelative	fxg l ()Z
+m_7801_	isStopped	fxh m ()Z
+m_7856_	init	eiu b ()V
+m_7861_	removed	eti ax_ ()V
+m_7904_	getLocation	fxg a ()Lacq;
+m_7920_	keyReleased	eqs b (III)Z
+m_7933_	keyPressed	eiu a (III)Z
+m_7971_	set	ehs a (FF)V
+m_7979_	mouseDragged	epb a (DDIDD)Z
+m_8055_	getBlockState	aim a_ (Lgu;)Ldcb;
+m_8061_	setItemSlot	bfj a (Lbfo;Lcfz;)V
+m_8070_	getSource	fxg c ()Lami;
+m_8107_	aiStep	bfe b_ ()V
+m_81352_	sendFailure	ds b (Lsw;)V
+m_81375_	getPlayerOrException	ds h ()Laig;
+m_82127_	literal	dt a (Ljava/lang/String;)Lcom/mojang/brigadier/builder/LiteralArgumentBuilder;
+m_82129_	argument	dt a (Ljava/lang/String;Lcom/mojang/brigadier/arguments/ArgumentType;)Lcom/mojang/brigadier/builder/RequiredArgumentBuilder;
+m_82369_	expandTowards	eed b (Leei;)Leed;
+m_82400_	inflate	eed g (D)Leed;
+m_82425_	getBlockPos	eee a ()Lgu;
+m_82443_	getEntity	eef a ()Lbfj;
+m_82450_	getLocation	eeg e ()Leei;
+m_82490_	scale	eei a (D)Leei;
+m_82520_	add	eei b (DDD)Leei;
+m_82526_	dot	eei b (Leei;)D
+m_82537_	cross	eei c (Leei;)Leei;
+m_82541_	normalize	eei d ()Leei;
+m_82546_	subtract	eei d (Leei;)Leei;
+m_82549_	add	eei e (Leei;)Leei;
+m_82553_	length	eei f ()D
+m_82554_	distanceTo	eei f (Leei;)D
+m_82556_	lengthSqr	eei g ()D
+m_82557_	distanceToSqr	eei g (Leei;)D
+m_83281_	isEmpty	efb b ()Z
+m_83297_	max	efb c (Lha$a;)D
+m_8354_	setViewDistance	aid a (I)V
+m_8385_	move	aid a (Laig;)V
+m_8387_	addRegionTicket	aid a (Laik;Lclt;ILjava/lang/Object;)V
+m_83947_	bindWrite	egv a (Z)V
+m_8438_	removeRegionTicket	aid b (Laik;Lclt;ILjava/lang/Object;)V
+m_8480_	getPendingTasksCount	aid f ()I
+m_8481_	getGenerator	aid g ()Lddy;
+m_8482_	getLoadedChunksCount	aid j ()I
+m_84830_	isKeyDown	ehe a (JI)Z
+m_84875_	getDisplayName	ehe$a d ()Lsw;
+m_84895_	getOrCreate	ehe$b a (I)Lehe$a;
+m_85439_	getWindow	ehn i ()J
+m_85441_	getWidth	ehn k ()I
+m_85442_	getHeight	ehn l ()I
+m_85445_	getGuiScaledWidth	ehn o ()I
+m_85446_	getGuiScaledHeight	ehn p ()I
+m_85449_	getGuiScale	ehn s ()D
+m_85836_	pushPose	eij a ()V
+m_85837_	translate	eij a (DDD)V
+m_85841_	scale	eij b (FFF)V
+m_85849_	popPose	eij b ()V
+m_85850_	last	eij c ()Leij$a;
+m_85913_	getInstance	eil a ()Leil;
+m_85915_	getBuilder	eil c ()Leie;
+m_85950_	color	ein a (FFFF)Lein;
+m_85969_	uv2	ein b (I)Lein;
+m_86008_	overlayCoords	ein c (I)Lein;
+m_88315_	render	eiu a (Leox;IIF)V
+m_8960_	getAdvancements	aig M ()Lacy;
+m_8999_	teleportTo	aig a (Laif;DDDFF)V
+m_90572_	setRotation	emz a (FF)V
+m_90575_	setup	emz a (Lcls;Lbfj;ZZF)V
+m_90581_	setPosition	emz a (Leei;)V
+m_90583_	getPosition	emz b ()Leei;
+m_90589_	getXRot	emz d ()F
+m_90590_	getYRot	emz e ()F
+m_90612_	isFirstPerson	ena a ()Z
+m_90857_	isDown	enl e ()Z
+m_90859_	consumeClick	enl g ()Z
+m_91087_	getInstance	enn N ()Lenn;
+m_91092_	getSingleplayerServer	enn S ()Lfyp;
+m_91097_	getTextureManager	enn X ()Lfuw;
+m_91098_	getResourceManager	enn Y ()Lakx;
+m_91104_	isPaused	enn af ()Z
+m_91106_	getSoundManager	enn ah ()Lfzc;
+m_91152_	setScreen	enn a (Leuq;)V
+m_91265_	getOverlay	enn aJ ()Leuk;
+m_91268_	getWindow	enn aM ()Lehn;
+m_91269_	renderBuffers	enn aN ()Lfkd;
+m_91290_	getEntityRenderDispatcher	enn an ()Lfow;
+m_91296_	getFrameTime	enn av ()F
+m_91385_	getMainRenderTarget	enn f ()Legv;
+m_91403_	getConnection	enn I ()Lfex;
+m_92157_	setCameraType	enr a (Lena;)V
+m_92176_	getCameraType	enr au ()Lena;
+m_9232_	hasDisconnected	aig t ()Z
+m_9236_	level	bfj dI ()Lcmm;
+m_92852_	width	eov a (Lta;)I
+m_92895_	width	eov b (Ljava/lang/String;)I
+m_9290_	getGameModeForPlayer	aih b ()Lcmj;
+m_93063_	setOverlayMessage	eow a (Lsw;Z)V
+m_94757_	mouseMoved	eqt e (DD)V
+m_9774_	teleport	aiy a (DDDFF)V
+m_9829_	send	aiy a (Luo;)V

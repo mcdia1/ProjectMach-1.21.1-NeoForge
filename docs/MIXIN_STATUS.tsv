@@ -1,0 +1,53 @@
+类	注解	处理方法	目标类	目标成员及调用点	静态检查
+CameraInvoker	Accessor	projectmach$rotation	net/minecraft/client/Camera	rotation:Lorg/joml/Quaternionf;	已匹配
+CameraInvoker	Accessor	projectmach$setXRot	net/minecraft/client/Camera	xRot:F	已匹配
+CameraInvoker	Accessor	projectmach$setYRot	net/minecraft/client/Camera	yRot:F	已匹配
+CameraInvoker	Invoker	projectmach$setPosition	net/minecraft/client/Camera	setPosition(Lnet/minecraft/world/phys/Vec3;)V	已匹配
+CameraInvoker	Invoker	projectmach$setRotation	net/minecraft/client/Camera	setRotation(FFF)V	已匹配
+CameraMixin	Inject	projectmach$overrideCamera	net/minecraft/client/Camera	setup(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;ZZF)V	已匹配
+CapeLayerMixin	Inject	projectmach$hideCapeWithCore	net/minecraft/client/renderer/entity/layers/CapeLayer	render(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/player/AbstractClientPlayer;FFFFFF)V	已匹配
+ClientPacketListenerChunkMixin	Inject	projectmach$onLevelChunkWithLight	net/minecraft/client/multiplayer/ClientPacketListener	handleLevelChunkWithLight(Lnet/minecraft/network/protocol/game/ClientboundLevelChunkWithLightPacket;)V	已匹配
+ClientPacketListenerEntitySyncMixin	Inject	projectmach$ignoreStaleMove	net/minecraft/client/multiplayer/ClientPacketListener	handleMoveEntity(Lnet/minecraft/network/protocol/game/ClientboundMoveEntityPacket;)V	已匹配
+ClientPacketListenerEntitySyncMixin	Inject	projectmach$ignoreStaleTeleport	net/minecraft/client/multiplayer/ClientPacketListener	handleTeleportEntity(Lnet/minecraft/network/protocol/game/ClientboundTeleportEntityPacket;)V	已匹配
+ClientPacketListenerMotionMixin	Inject	projectmach$keepFlightVelocity	net/minecraft/client/multiplayer/ClientPacketListener	handleSetEntityMotion(Lnet/minecraft/network/protocol/game/ClientboundSetEntityMotionPacket;)V	已匹配
+CurioElytraKeepMixin	Inject	projectmach$keepGlideWithCurioCore	net/minecraft/world/entity/LivingEntity	updateFallFlying()V	已匹配
+CurioElytraStartMixin	Inject	projectmach$startGlideWithCurioCore	net/minecraft/world/entity/player/Player	tryToStartFallFlying()Z	已匹配
+EntityRenderDispatcherMixin	Inject	projectmach$skipVanillaLocalPlayer	net/minecraft/client/renderer/entity/EntityRenderDispatcher	render(Lnet/minecraft/world/entity/Entity;DDDFFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V	已匹配
+EntityRenderDistanceMixin	Inject	projectmach$keepSyncedPlayerVisible	net/minecraft/world/entity/Entity	shouldRenderAtSqrDistance(D)Z	已匹配
+EntitySharedFlagInvoker	Invoker	projectmach$setSharedFlag	net/minecraft/world/entity/Entity	setSharedFlag(IZ)V	已匹配
+EntityTurnMixin	Inject	projectmach$orbitCameraTurn	net/minecraft/world/entity/Entity	turn(DD)V	已匹配
+FirstPersonHandHider	Inject	projectmach$beforeHand	net/minecraft/client/renderer/ItemInHandRenderer	renderHandsWithItems(FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/player/LocalPlayer;I)V	已匹配
+GameRendererPickMixin	Inject	projectmach$shoulderPick	net/minecraft/client/renderer/GameRenderer	pick(F)V	已匹配
+GameRendererRollMixin	ModifyArg	projectmach$rollWorld	net/minecraft/client/renderer/GameRenderer	renderLevel(Lnet/minecraft/client/DeltaTracker;)V → net/minecraft/client/renderer/GameRenderer;bobHurt(Lcom/mojang/blaze3d/vertex/PoseStack;F)V × 1	已匹配
+HandBobMixin	Inject	projectmach$noViewBob	net/minecraft/client/renderer/GameRenderer	bobView(Lcom/mojang/blaze3d/vertex/PoseStack;F)V	已匹配
+HandBobMixin	Inject	projectmach$noHurtBob	net/minecraft/client/renderer/GameRenderer	bobHurt(Lcom/mojang/blaze3d/vertex/PoseStack;F)V	已匹配
+HandBobTermMixin	Redirect	projectmach$noPitchBob	net/minecraft/client/renderer/ItemInHandRenderer	renderHandsWithItems(FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/player/LocalPlayer;I)V → net/minecraft/client/player/LocalPlayer;getViewXRot(F)F × 1	已匹配
+HandBobTermMixin	Redirect	projectmach$noYawBob	net/minecraft/client/renderer/ItemInHandRenderer	renderHandsWithItems(FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/player/LocalPlayer;I)V → net/minecraft/client/player/LocalPlayer;getViewYRot(F)F × 1	已匹配
+HandProbeMixin	Inject	projectmach$probeHand	net/minecraft/client/renderer/ItemInHandRenderer	renderHandsWithItems(FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/player/LocalPlayer;I)V	已匹配
+HumanoidArmorLayerMixin	Inject	projectmach$hideDriveCoreArmour	net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer	renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;FFFFFF)V	已匹配
+HumanoidModelAccessor	Accessor	projectmach$rightArm	net/minecraft/client/model/HumanoidModel	rightArm:Lnet/minecraft/client/model/geom/ModelPart;	已匹配
+HumanoidModelAccessor	Accessor	projectmach$leftArm	net/minecraft/client/model/HumanoidModel	leftArm:Lnet/minecraft/client/model/geom/ModelPart;	已匹配
+HumanoidModelAccessor	Accessor	projectmach$rightLeg	net/minecraft/client/model/HumanoidModel	rightLeg:Lnet/minecraft/client/model/geom/ModelPart;	已匹配
+HumanoidModelAccessor	Accessor	projectmach$leftLeg	net/minecraft/client/model/HumanoidModel	leftLeg:Lnet/minecraft/client/model/geom/ModelPart;	已匹配
+ItemInHandRollMixin	Inject	projectmach$handRoll	net/minecraft/client/renderer/ItemInHandRenderer	renderHandsWithItems(FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lnet/minecraft/client/player/LocalPlayer;I)V	已匹配
+LegacyPilotDataMixin	Inject	projectmach$readLegacyPilotData	net/minecraft/server/level/ServerPlayer	readAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V	已匹配
+LivingEntityTravelMixin	Inject	elytraflightfx$ownElytraPhysics	net/minecraft/world/entity/LivingEntity	travel(Lnet/minecraft/world/phys/Vec3;)V	已匹配
+LivingEntityWalkAnimMixin	Inject	projectmach$suppressWalkAnimation	net/minecraft/world/entity/LivingEntity	updateWalkAnimation(F)V	已匹配
+LocalPlayerCreativeFlightMixin	Redirect	projectmach$blockCreativeFlightToggle	net/minecraft/client/player/LocalPlayer	aiStep()V → net/minecraft/world/entity/player/Abilities;flying:Z × 3	已匹配
+LocalPlayerSendPositionMixin	Inject	projectmach$suppressPositionWhileSkipping	net/minecraft/client/player/LocalPlayer	sendPosition()V	已匹配
+LocalPlayerSneakMixin	Inject	projectmach$suppressSneakWhileFlying	net/minecraft/client/player/LocalPlayer	isShiftKeyDown()Z	已匹配
+PlayerElytraStartBlockMixin	Inject	projectmach$blockJumpIntoGlide	net/minecraft/world/entity/player/Player	tryToStartFallFlying()Z	已匹配
+PlayerModelPoseMixin	Inject	projectmach$rigidFlightPose	net/minecraft/client/model/HumanoidModel	setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V	已匹配
+PlayerRendererElytraPoseMixin	Inject	projectmach$aircraftPose	net/minecraft/client/renderer/entity/player/PlayerRenderer	setupRotations(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFFF)V	已匹配
+ProjectileAimMixin	Inject	projectmach$shoulderShot	net/minecraft/world/entity/projectile/Projectile	shootFromRotation(Lnet/minecraft/world/entity/Entity;FFFFF)V	已匹配
+RemotePlayerRenderDistanceMixin	Inject	projectmach$keepGhostVisible	net/minecraft/client/player/RemotePlayer	shouldRenderAtSqrDistance(D)Z	已匹配
+ServerFloatingGuardMixin	Inject	projectmach$noFloatingKickForTheUnit	net/minecraft/server/network/ServerGamePacketListenerImpl	tick()V	已匹配
+XaeroMinimapTrackedPoseMixin	Inject	projectmach$useLiveTrackedPosition	xaero/hud/minimap/player/tracker/synced/ClientSyncedTrackedPlayerManager	update(Ljava/util/UUID;DDDLnet/minecraft/resources/ResourceKey;)V	已匹配
+XaeroWorldMapTrackedPoseMixin	Inject	projectmach$useLiveTrackedPosition	xaero/map/radar/tracker/synced/ClientSyncedTrackedPlayerManager	update(Ljava/util/UUID;DDDLnet/minecraft/resources/ResourceKey;)V	已匹配
+YsmGlideAnimationMixin	Redirect	projectmach$hideGlidePose	com/elfmcys/yesstevemodel/oo000ooO0O00oo0OO0ooO000	ooOooOO0oO00o00o0o0oOOoO(Lnet/minecraft/world/entity/player/Player;Lcom/elfmcys/yesstevemodel/Oo0Oo0O0OoOoO0oooO00O0o0;)Z → net/minecraft/world/entity/player/Player;getPose()Lnet/minecraft/world/entity/Pose; × 1	已匹配
+YsmGlideAnimationMixin	Redirect	projectmach$hideJumpAnimation	com/elfmcys/yesstevemodel/oo000ooO0O00oo0OO0ooO000	O0o0OoOOooOo0O0OOoo0Oo00(Lnet/minecraft/world/entity/player/Player;Lcom/elfmcys/yesstevemodel/Oo0Oo0O0OoOoO0oooO00O0o0;)Z → net/minecraft/world/entity/player/Player;onGround()Z × 1	已匹配
+YsmGlideAnimationMixin	Inject	projectmach$hoverPlaysCreativeFly	com/elfmcys/yesstevemodel/oo000ooO0O00oo0OO0ooO000	OOo0O00Ooo00O0Ooo0OoOo0o(Lnet/minecraft/world/entity/player/Player;Lcom/elfmcys/yesstevemodel/Oo0Oo0O0OoOoO0oooO00O0o0;)Z	已匹配
+YsmModelMatrixMixin	Inject	projectmach$captureModelMatrix	com/elfmcys/yesstevemodel/OoooOoo0o0000O0o00o0O0Oo	oOo0OO0O0o000OO0O000oo0o(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lcom/elfmcys/yesstevemodel/O0OOo0OoOoo0o0o0oO000o00;[F[FIIIIFFFF)V	已匹配
+YsmVariableEvalMixin	Inject	projectmach$zeroHeadYaw	com/elfmcys/yesstevemodel/Oo000O00O0OOoO00OOOO000O	OOO0OoO0oooo0oo0OOOoo00O(Lcom/elfmcys/yesstevemodel/O000o00000000OOoO0OooOO0;)Ljava/lang/Object;	已匹配
+YsmVariableEvalMixin	Inject	projectmach$zeroHeadPitch	com/elfmcys/yesstevemodel/Oo000O00O0OOoO00OOOO000O	o0OOOOO0ooO0oooO0O00O0o0(Lcom/elfmcys/yesstevemodel/O000o00000000OOoO0OooOO0;)Ljava/lang/Object;	已匹配
+YsmVariableEvalMixin	Inject	projectmach$zeroElytraRotZ	com/elfmcys/yesstevemodel/Oo000O00O0OOoO00OOOO000O	oO0O000o0oooOOO0O0oooOO0(Lcom/elfmcys/yesstevemodel/O000o00000000OOoO0OooOO0;)Ljava/lang/Object;	已匹配

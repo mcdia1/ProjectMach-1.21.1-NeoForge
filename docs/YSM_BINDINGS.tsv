@@ -1,0 +1,8 @@
+注册键或渲染入口	YSM 2.6.5 目标类	方法	描述符
+head_yaw	com/elfmcys/yesstevemodel/Oo000O00O0OOoO00OOOO000O	OOO0OoO0oooo0oo0OOOoo00O	(Lcom/elfmcys/yesstevemodel/O000o00000000OOoO0OooOO0;)Ljava/lang/Object;
+head_pitch	com/elfmcys/yesstevemodel/Oo000O00O0OOoO00OOOO000O	o0OOOOO0ooO0oooO0O00O0o0	(Lcom/elfmcys/yesstevemodel/O000o00000000OOoO0OooOO0;)Ljava/lang/Object;
+elytra_rot_z	com/elfmcys/yesstevemodel/Oo000O00O0OOoO00OOOO000O	oO0O000o0oooOOO0O0oooOO0	(Lcom/elfmcys/yesstevemodel/O000o00000000OOoO0OooOO0;)Ljava/lang/Object;
+fly	com/elfmcys/yesstevemodel/oo000ooO0O00oo0OO0ooO000	OOo0O00Ooo00O0Ooo0OoOo0o	(Lnet/minecraft/world/entity/player/Player;Lcom/elfmcys/yesstevemodel/Oo0Oo0O0OoOoO0oooO00O0o0;)Z
+elytra_fly	com/elfmcys/yesstevemodel/oo000ooO0O00oo0OO0ooO000	ooOooOO0oO00o00o0o0oOOoO	(Lnet/minecraft/world/entity/player/Player;Lcom/elfmcys/yesstevemodel/Oo0Oo0O0OoOoO0oooO00O0o0;)Z
+jump	com/elfmcys/yesstevemodel/oo000ooO0O00oo0OO0ooO000	O0o0OoOOooOo0O0OOoo0Oo00	(Lnet/minecraft/world/entity/player/Player;Lcom/elfmcys/yesstevemodel/Oo0Oo0O0OoOoO0oooO00O0o0;)Z
+模型绘制	com/elfmcys/yesstevemodel/OoooOoo0o0000O0o00o0O0Oo	oOo0OO0O0o000OO0O000oo0o	(Lcom/mojang/blaze3d/vertex/VertexConsumer;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lcom/elfmcys/yesstevemodel/O0OOo0OoOoo0o0o0oO000o00;[F[FIIIIFFFF)V

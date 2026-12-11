@@ -1,0 +1,19 @@
+原频道类	原判别值	消息	目标 payload ID	方向	静态比对
+SurvivalNetwork	0	StateMessage	projectmach:survival/statemessage	S→C	收发方向、编解码方法体匹配
+SurvivalNetwork	1	FlightReport	projectmach:survival/flightreport	C→S	收发方向、编解码方法体匹配
+SurvivalNetwork	2	Action	projectmach:survival/action	C→S	收发方向、编解码方法体匹配
+SurvivalNetwork	3	Feedback	projectmach:survival/feedback	S→C	收发方向、编解码方法体匹配
+ContrailNetwork	0	C2SSamples	projectmach:contrail/c2ssamples	C→S	收发方向、编解码方法体匹配
+ContrailNetwork	1	S2CSamples	projectmach:contrail/s2csamples	S→C	收发方向、编解码方法体匹配
+ContrailNetwork	2	C2SHead	projectmach:contrail/c2shead	C→S	收发方向、编解码方法体匹配
+ContrailNetwork	3	S2CHead	projectmach:contrail/s2chead	S→C	收发方向、编解码方法体匹配
+ContrailNetwork	4	C2SFxEvent	projectmach:contrail/c2sfxevent	C→S	收发方向、编解码方法体匹配
+ContrailNetwork	5	S2CFxEvent	projectmach:contrail/s2cfxevent	S→C	收发方向、编解码方法体匹配
+ContrailNetwork	6	C2SSonicBoom	projectmach:contrail/c2ssonicboom	C→S	收发方向、编解码方法体匹配
+ContrailNetwork	7	S2CSonicBoom	projectmach:contrail/s2csonicboom	S→C	收发方向、编解码方法体匹配
+ContrailNetwork	8	C2SAudioCue	projectmach:contrail/c2saudiocue	C→S	收发方向、编解码方法体匹配
+ContrailNetwork	9	S2CAudioCue	projectmach:contrail/s2caudiocue	S→C	收发方向、编解码方法体匹配
+ContrailNetwork	10	C2SPeerRequest	projectmach:contrail/c2speerrequest	C→S	收发方向、编解码方法体匹配
+ContrailNetwork	11	S2CPeerReply	projectmach:contrail/s2cpeerreply	S→C	收发方向、编解码方法体匹配
+ContrailNetwork	12	C2SPathHeights	projectmach:contrail/c2spathheights	C→S	收发方向、编解码方法体匹配
+ContrailNetwork	13	S2CPathHeights	projectmach:contrail/s2cpathheights	S→C	收发方向、编解码方法体匹配
