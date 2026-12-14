@@ -2,7 +2,15 @@
 
 The original ProjecT MACH 1.0.9 (Forge 1.20.1) declares `license = "MIT"` in its mods.toml.
 Original author: YppahnU982 (original release vendor in the jar manifest: Kiriha982).
-The upstream MIT grant remains unchanged. The copyrightable port contributions controlled by the port maintainer are licensed prospectively under the ProjectMach Port Non-Commercial License 1.0 (see LICENSE). Port by bilibili：Mortis_Mutsumi. Previously valid MIT grants remain effective. The non-commercial conditions do not apply to independently MIT-licensed upstream material or other separately licensed third-party material.
+## Port licensing
+
+Copyright (c) 2026 睦头不懂爱 (Mortis_Mutsumi), for copyrightable port contributions.
+
+The copyrightable contributions to the Minecraft 1.21.1 NeoForge port for which the port maintainer has licensing authority are licensed under the GNU General Public License, version 3 only (SPDX: GPL-3.0-only). See the unmodified license text in LICENSE. The port software as a combined work is distributed under GPL-3.0-only to the extent that the relevant rights permit. Commercial and non-commercial use are permitted under the GPL; no additional non-commercial condition applies to the GPL grant. When conveying covered works, comply with the GPL's applicable source-code, notice and licensing requirements.
+
+The original upstream MIT grant and copyright notices remain intact; separately available MIT-licensed upstream material remains available under MIT. Previously valid license grants remain effective. Separately licensed third-party material remains under its respective terms. No rights over unverified third-party assets are granted by this notice.
+
+Port by bilibili：Mortis_Mutsumi.
 
 ## Upstream MIT notice (preserved)
 
