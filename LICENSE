@@ -1,21 +1,24 @@
-MIT License
+ProjectMach Port Non-Commercial License 1.0
+Effective date: 2026-12-14
+Copyright (c) 2026 睦头不懂爱 (Mortis_Mutsumi)
 
-Copyright (c) 2026 睦头不懂爱
+1. Scope
+This license applies only to copyrightable contributions to the Minecraft 1.21.1 NeoForge port for which the above copyright holder has authority to grant rights ("Port Contributions"), including independently authored adaptations, fixes and new features. It does not replace or restrict the MIT license of upstream ProjecT MACH code, the SIL Open Font License of bundled fonts, other third-party licenses, or rights already validly granted under earlier licenses. See LICENSE-NOTICE.md. No rights are granted over third-party assets whose authorization is unverified.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+2. Non-commercial permission
+Subject to this license, you may use, copy, study, modify, build and redistribute the Port Contributions and your modifications incorporating them, in source or binary form, solely for non-commercial purposes. Non-commercial means not primarily intended for or directed toward commercial advantage or monetary compensation from the Port Contributions. Private gameplay, unpaid development, non-commercial servers and free non-commercial modpacks are permitted, subject to applicable third-party rights.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+3. Commercial use prohibited without separate permission
+You may not exercise rights under this license for commercial purposes without prior written permission from the copyright holder. Examples include selling the port or modified versions, charging for downloads or access to port features, distributing them as part of a paid product or service, paid or monetized server access or perks that exploit the port, and advertising, sponsorship, subscriptions, or other revenue directly attributable to commercial exploitation of the Port Contributions. Free distribution as a means of commercial promotion or indirect monetization is not an exception. Incidental use unrelated to commercial exploitation of the Port Contributions does not by itself establish a commercial purpose. Applicable law and independently granted third-party rights are unaffected.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+4. Redistribution conditions
+Retain the copyright, this license, upstream attribution, and all applicable third-party notices in redistributed copies or substantial portions. Identify material modifications clearly; do not imply endorsement by the original author or port maintainer. Recipients of Port Contributions receive them under these terms; you may not purport to grant commercial rights to them or impose terms that prevent compliance with this license. Redistribution is permitted only to the extent you have rights to all included material. No trademark or endorsement rights are granted.
+
+5. Termination
+Rights granted under this license terminate automatically if you violate its conditions. Termination does not affect compliant recipients' rights, independently granted third-party rights, or previously valid licenses. Any new commercial authorization must be obtained separately in writing from the relevant rights holders.
+
+6. Disclaimer
+THE PORT CONTRIBUTIONS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, THE COPYRIGHT HOLDER SHALL NOT BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM OR IN CONNECTION WITH THE PORT CONTRIBUTIONS OR THEIR USE.
+
+7. Contact
+For commercial permission, contact the port maintainer through GitHub (mcdia1) or bilibili (Mortis_Mutsumi). All rights not expressly granted in the Port Contributions are reserved, subject to applicable law and existing licenses.

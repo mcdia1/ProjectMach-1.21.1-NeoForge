@@ -25,3 +25,10 @@ Dev test client: `./gradlew runClient`.
 - Payload registration does not call `.optional()`; if you want clients with this mod to join NeoForge servers without it, change `event.registrar(VERSION)` to `event.registrar(VERSION).optional()` in `ContrailNetwork` and `SurvivalNetwork`.
 - Reports from the decompile/adaptation step are in `docs/`.
 
+## License / 许可证
+
+The copyrightable contributions controlled by the 1.21.1 port maintainer are licensed under the [ProjectMach Port Non-Commercial License 1.0](LICENSE). Non-commercial use, modification and redistribution are permitted subject to the license. Commercial exploitation, including paid distribution, paid access to port features and monetized services exploiting the port, requires prior written permission.
+
+Upstream MIT-licensed material remains MIT-licensed; existing valid grants and third-party licenses are unaffected. See [LICENSE-NOTICE.md](LICENSE-NOTICE.md). Sounds and textures with unverified authorization must not be publicly redistributed without the necessary permission.
+
+本移植项目中由移植维护者拥有版权的新增及修改内容采用非商业许可。允许非商业使用、修改和免费非商业分发；未经书面授权，不得出售、付费分发、通过本移植成果提供收费功能或以其他方式商业获利。原版 MIT 授权、既有合法授权及第三方资源许可不受影响。音效、纹理等未确认授权的资源须取得相应许可后方可公开分发。
