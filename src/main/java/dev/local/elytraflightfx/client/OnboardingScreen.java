@@ -12,7 +12,6 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -89,9 +88,6 @@ public class OnboardingScreen extends Screen {
       this.cardW = Math.min(236, (960 - this.gap * 3) / 2);
       this.cardH = Math.min(310, (int)(this.cardW * 0.62F) + 128);
       this.cardY = 270 - this.cardH / 2 + 26;
-      this.setupPage = 0;
-      this.pageAt = -1L;
-      this.styleChoice = null;
       this.lastHover = -1;
    }
 
@@ -533,7 +529,7 @@ public class OnboardingScreen extends Screen {
       }
 
       this.textCentered(g, (int)(barP * 100.0F) + "%", cx, barY + 16.0F, 6.4F, withAlpha(-7362876, fade * 0.9F));
-      this.textCentered(g, "点击鼠标跳过", cx, 478.0F, 6.6F, withAlpha(-7362876, 0.45F + 0.25F * (float)Math.sin(Util.getMillis() / 340.0)));
+      this.textCentered(g, "左键沿用当前设置并进入游戏  ·  右键自定义", cx, 478.0F, 6.6F, withAlpha(-7362876, 0.45F + 0.25F * (float)Math.sin(Util.getMillis() / 340.0)));
    }
 
    private void renderReady(GuiGraphics g) {
@@ -542,7 +538,7 @@ public class OnboardingScreen extends Screen {
       this.drawLogo(g, 1.0F + 0.012F * breath, 1.0F, 3.0F * breath, 226.79999F);
       this.textCenteredTracked(g, "马赫计划 · 超音速飞行系统", cx, 322.8F, 9.5F, withAlpha(-7362876, 0.95F), 0.16F);
       float pulse = 0.5F + 0.5F * (float)Math.sin(Util.getMillis() / 300.0);
-      this.textCenteredTracked(g, "点击鼠标继续", cx, 399.6F, 10.0F, withAlpha(-673470, 0.55F + 0.45F * pulse), 0.1F);
+      this.textCenteredTracked(g, "左键沿用当前设置并进入游戏  ·  右键自定义", cx, 399.6F, 10.0F, withAlpha(-673470, 0.55F + 0.45F * pulse), 0.1F);
       g.fill(cx - (int)(40.0F * (0.4F + 0.6F * pulse)), 408, cx + (int)(40.0F * (0.4F + 0.6F * pulse)), 409, withAlpha(-673470, 0.25F + 0.25F * pulse));
    }
 
@@ -676,10 +672,12 @@ public class OnboardingScreen extends Screen {
    }
 
    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-      if (this.bootRunning()) {
-         this.skipBoot();
+      if (!this.continueClicked && button == 0) {
+         this.playClick();
+         this.finish();
          return true;
-      } else if (!this.continueClicked && button == 0) {
+      } else if (!this.continueClicked && button == 1) {
+         this.skipBoot();
          this.continueClicked = true;
          this.openedAt = Util.getMillis();
          this.playClick();
@@ -749,10 +747,11 @@ public class OnboardingScreen extends Screen {
    }
 
    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-      if (this.bootRunning()) {
-         this.skipBoot();
+      if (!this.continueClicked && (keyCode == 257 || keyCode == 32 || keyCode == 256)) {
+         this.finish();
          return true;
-      } else if (this.continueClicked) {
+      }
+      if (this.continueClicked) {
          if (keyCode == 256) {
             if (this.closingAt >= 0L) {
                return true;
@@ -773,16 +772,6 @@ public class OnboardingScreen extends Screen {
             return super.keyPressed(keyCode, scanCode, modifiers);
          }
       } else {
-         if (keyCode == 256 || keyCode == 32 || keyCode == 257) {
-            this.continueClicked = true;
-            this.openedAt = Util.getMillis();
-            this.playClick();
-            this.stopWind();
-            this.boomPlayed = true;
-            this.boomAt = Util.getMillis();
-            this.playBoom();
-         }
-
          return true;
       }
    }
@@ -804,9 +793,12 @@ public class OnboardingScreen extends Screen {
 
    private void finish() {
       this.stopWind();
-      this.applyChoices();
-      OnboardingHandler.markCompleted();
-      this.minecraft.setScreen(new TitleScreen());
+      if (this.skipChoice != null && this.styleChoice != null) {
+         this.applyChoices();
+      }
+      OnboardingHandler.complete();
+      MachProbe.event("onboarding", "completed");
+      this.minecraft.setScreen(null);
    }
 
    private void applyChoices() {
@@ -819,7 +811,6 @@ public class OnboardingScreen extends Screen {
             UiSkin.set(this.styleChoice);
          }
 
-         FxConfig.setValue(FxConfig.FLIGHT_CONTROL_MODE, FxConfig.FlightControlMode.REALISTIC);
          FxConfig.saveClient();
       }
    }

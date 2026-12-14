@@ -20,6 +20,8 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL13;
+import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 import org.slf4j.Logger;
@@ -73,7 +75,7 @@ public final class RawMeteorRenderer {
    private static boolean failed;
    private static float fxRamp;
    private static final int FX_HOLD_FRAMES = 5;
-   private static final int HANDOVER_START_TICKS = 297;
+   private static final int HANDOVER_TICKS = 3;
    private static float burnoutHandover;
    private static float airflowTint;
    private static float airflowWhiten = 1.0F;
@@ -83,7 +85,7 @@ public final class RawMeteorRenderer {
    private static float odRamp;
    private static float odExit = -1.0F;
    private static float odDim;
-   private static float odTimeBase;
+   private static double odTimeBase;
    private static boolean odWasBurning;
    private static final float OD_EXIT_SECONDS = 0.55F;
    private static final boolean OD_EXIT_ANIMATION = false;
@@ -112,13 +114,17 @@ public final class RawMeteorRenderer {
    private static long lastFrameNanos;
    private static final Random RANDOM = new Random();
    private static RawMeteorRenderer INSTANCE;
+   private static boolean meteorReady;
    private static int previousProgram;
+   private static int previousVao, previousUnit, previousTex0, previousTex1;
+   private static int srcRgb, dstRgb, srcAlpha, dstAlpha;
+   private static boolean previousDepthMask;
    private static boolean depthWasEnabled;
    private static boolean blendWasEnabled;
    private static boolean cullWasEnabled;
 
    public static boolean odMeteorActive() {
-      return odRamp > 0.004F;
+      return meteorReady && odRamp > 0.004F;
    }
 
    public static Vec3 getFlameHead() {
@@ -202,24 +208,31 @@ public final class RawMeteorRenderer {
    }
 
    @SubscribeEvent
+   public void resetSky(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
+      OdStarfield.resetFade();
+   }
+
+   @SubscribeEvent
    public void onRenderLevelStage(RenderLevelStageEvent event) {
       if (!ControlPanelScreen.isOpen()) {
          if (event.getStage() == Stage.AFTER_LEVEL) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level != null && mc.player != null && (mc.screen == null || EffectEditMode.isActive()) && !mc.isPaused()) {
-               stageTanHalf = 1.0F / Math.max(RenderSystem.getProjectionMatrix().m11(), 1.0E-4F);
+               stageTanHalf = 1.0F / Math.max(event.getProjectionMatrix().m11(), 1.0E-4F);
                long now = System.nanoTime();
                float dt = lastFrameNanos == 0L ? 0.0F : (float)(now - lastFrameNanos) / 1.0E9F;
                lastFrameNanos = now;
                dt = Math.min(Math.max(dt, 0.0F), 0.1F);
-               boolean burning = Stage3Sequence.isBurning();
+               boolean burning = Stage3Sequence.isBurning() || BorderDash.isActive();
                boolean stage3 = DabrBoost.getStage() == 3;
                double speedNow = mc.player.getDeltaMovement().length();
-               float time = (float)(((float)mc.level.getGameTime() + event.getPartialTick().getGameTimeDeltaPartialTick(false)) * 0.0166);
+               double frameTime = (mc.level.getGameTime() + (double)event.getCamera().getPartialTickTime()) * 0.0166;
+               float time = (float)frameTime;
+               boolean handoverDue = burning && DabrBoost.stage3TicksLeftNow() <= HANDOVER_TICKS;
                float whitenTarget = burning ? 0.0F : 1.0F;
                if (burning) {
                   if (!odWasBurning) {
-                     odTimeBase = time;
+                     odTimeBase = frameTime;
                   }
 
                   odExit = -1.0F;
@@ -233,10 +246,10 @@ public final class RawMeteorRenderer {
                }
 
                updateOdDim(dt, burning);
-               OdDimFilter.render(mc, odDim * OdDimFilter.brightnessScale(mc));
                odWasBurning = burning;
-               boolean firstPersonView = mc.options != null && mc.options.getCameraType().isFirstPerson();
-               boolean meteorOn = odRamp > 0.004F && !firstPersonView;
+               meteorReady = odRamp > 0.004F && OdMeteorFx.ensureInitialized();
+               boolean meteorOn = meteorReady;
+               boolean skyVisited = false;
                float targetScale;
                float targetIntensity;
                if (meteorOn) {
@@ -292,7 +305,9 @@ public final class RawMeteorRenderer {
 
                if (!(this.fade <= 0.01F) || !(vapourPeak <= 0.0F) || !(odRamp <= 0.004F)) {
                   RenderSystem.assertOnRenderThread();
-                  if (ensureInitialized()) {
+                  boolean volumesReady = (this.fade > 0.01F || vapourPeak > 0.0F || handoverDue)
+                     && ensureInitialized();
+                  if (meteorOn || volumesReady) {
                      Vec3 velocity = mc.player.getDeltaMovement();
                      if (!(velocity.length() < 0.5)) {
                         Vec3 rawAxis = EffectAnchor.axis(mc.player, velocity);
@@ -307,85 +322,101 @@ public final class RawMeteorRenderer {
 
                         Vec3 axis = this.smoothAxis;
                         Vec3 head;
-                        lastFlameHead = head = EffectAnchor.origin(mc.player, event.getPartialTick().getGameTimeDeltaPartialTick(false), 0.35)
+                        lastFlameHead = head = EffectAnchor.origin(mc.player, event.getCamera().getPartialTickTime(), 0.35)
                            .add(axis.scale(1.2))
                            .add(EffectOffsets.worldOffset(mc.player, "airflow"));
                         lastFlameAxis = axis;
                         EffectProbe.recordWorld("气流", head, axis);
                         beginPass();
-                        float handover = 0.0F;
-                        if (burning) {
-                           handover = Stage3Sequence.burnTicks() >= 297 ? 1.0F : 0.0F;
-                        } else if (DabrBoost.getStage() == 2) {
-                           handover = Math.max(0.0F, 1.0F - DabrBoost.burnoutDecelProgress());
-                        }
+                        try {
+                           if (odDim > 0.004F) {
+                              OdDimFilter.render(mc, odDim * OdDimFilter.brightnessScale(mc));
+                           }
+                           skyVisited = true;
+                           OdStarfield.render(mc, event, axis, (float)(frameTime - odTimeBase), dt);
+                           float handover = 0.0F;
+                           if (burning) {
+                              handover = handoverDue ? 1.0F : 0.0F;
+                           } else if (DabrBoost.getStage() == 2) {
+                              handover = Math.max(0.0F, 1.0F - DabrBoost.burnoutDecelProgress());
+                           }
 
-                        burnoutHandover = handover;
-                        if (meteorOn) {
-                           OdMeteorFx.render(mc, event, head, axis, time - odTimeBase, odRamp, odExit);
-                        }
+                           burnoutHandover = handover;
+                           if (meteorOn) {
+                              OdMeteorFx.render(mc, event, head, axis, (float)(frameTime - odTimeBase), odRamp, odExit);
+                           }
 
-                        boolean flameOn = stage3 ? effectEnabled(FxConfig.ENABLE_FIRE, true) : effectEnabled(FxConfig.ENABLE_AURA, true);
-                        if ((this.fade > 0.01F || burnoutHandover > 0.01F) && flameOn) {
-                           float auraScale = stage3 ? 1.0F : auraSize();
-                           float auraOpacity = stage3 ? 1.0F : auraDensity();
-                           float airflowLength = 19.0F * this.scale * auraScale * (1.0F + (trailLength() - 1.0F) * stage3Ramp) * (1.0F + 0.5F * handover);
-                           float airflowRadius = 3.2F * this.scale * auraScale * (1.0F + 0.08F * handover);
-                           float airflowIntensity = this.fade * (2.5F + 1.0F * stage3Ramp) * auraOpacity + 1.3F * handover;
-                           airflowWhiten = this.whiten * (1.0F - 0.7F * handover);
-                           airflowTint = handover;
-                           this.drawVolume(
-                              mc,
-                              event,
-                              head,
-                              axis,
-                              time,
-                              airflowLength,
-                              airflowRadius,
-                              48.0F,
-                              airflowWhiten,
-                              airflowIntensity,
-                              0.0F,
-                              1.0F,
-                              0.0F,
-                              0.0F,
-                              stage3Ramp * sphereAmount()
-                           );
-                           airflowWhiten = this.whiten;
-                           airflowTint = 0.0F;
-                        }
-
-                        if (vapourPeak > 0.0F && effectEnabled(FxConfig.ENABLE_VAPOUR, true)) {
-                           float t = Math.min(1.0F, vapourAge / vapourDuration);
-                           float curveSize = sampleCurve(KEY_SIZE, t);
-                           float curveAlpha = sampleCurve(KEY_ALPHA, t);
-                           float intensity = vapourPeak * curveAlpha * 0.34F;
-                           if (intensity > 0.004F) {
-                              float size = vapourSize * curveSize;
+                           boolean flameOn = stage3 ? effectEnabled(FxConfig.ENABLE_FIRE, true) : effectEnabled(FxConfig.ENABLE_AURA, true);
+                           if (volumesReady && (this.fade > 0.01F || burnoutHandover > 0.01F) && flameOn) {
+                              float auraScale = stage3 ? 1.0F : auraSize();
+                              float auraOpacity = stage3 ? 1.0F : auraDensity();
+                              float airflowLength = 19.0F * this.scale * auraScale * (1.0F + (trailLength() - 1.0F) * stage3Ramp) * (1.0F + 0.5F * handover);
+                              float airflowRadius = 3.2F * this.scale * auraScale * (1.0F + 0.08F * handover);
+                              float airflowIntensity = this.fade * (2.5F + 1.0F * stage3Ramp) * auraOpacity + 1.3F * handover;
+                              airflowWhiten = this.whiten * (1.0F - 0.7F * handover);
+                              airflowTint = handover;
                               this.drawVolume(
                                  mc,
                                  event,
-                                 head.add(vapourOffset),
+                                 head,
                                  axis,
                                  time,
-                                 5.4F * size,
-                                 4.0F * size,
-                                 1.7F,
-                                 1.0F,
-                                 intensity,
+                                 airflowLength,
+                                 airflowRadius,
+                                 48.0F,
+                                 airflowWhiten,
+                                 airflowIntensity,
                                  0.0F,
-                                 1.15F,
-                                 2.0F,
-                                 vapourSeed,
-                                 0.0F
+                                 1.0F,
+                                 0.0F,
+                                 0.0F,
+                                 stage3Ramp * sphereAmount()
                               );
+                              airflowWhiten = this.whiten;
+                              airflowTint = 0.0F;
                            }
-                        }
 
-                        endPass();
-                        this.drawAberration(mc);
+                           if (volumesReady && vapourPeak > 0.0F && effectEnabled(FxConfig.ENABLE_VAPOUR, true)) {
+                              float t = Math.min(1.0F, vapourAge / vapourDuration);
+                              float curveSize = sampleCurve(KEY_SIZE, t);
+                              float curveAlpha = sampleCurve(KEY_ALPHA, t);
+                              float intensity = vapourPeak * curveAlpha * 0.34F;
+                              if (intensity > 0.004F) {
+                                 float size = vapourSize * curveSize;
+                                 this.drawVolume(
+                                    mc,
+                                    event,
+                                    head.add(vapourOffset),
+                                    axis,
+                                    time,
+                                    5.4F * size,
+                                    4.0F * size,
+                                    1.7F,
+                                    1.0F,
+                                    intensity,
+                                    0.0F,
+                                    1.15F,
+                                    2.0F,
+                                    vapourSeed,
+                                    0.0F
+                                 );
+                              }
+                           }
+
+                           if (volumesReady) {
+                              this.drawAberration(mc);
+                           }
+                        } finally {
+                           endPass();
+                        }
                      }
                   }
+               }
+
+               // The foreground can finish in 0.6 s, before the sky's exponential fade ends.
+               // Do not relax any foreground gates or advance the fade twice.
+               if (!skyVisited && OdStarfield.needsFrame()) {
+                  OdStarfield.renderBackgroundOnly(mc, event, (float)(frameTime - odTimeBase), dt);
                }
             }
          }
@@ -417,11 +448,11 @@ public final class RawMeteorRenderer {
       Vec3 localCamPos = Vec3.ZERO;
       Vec3 localAxis = axis;
       Vec3 localBodyCentre = null;
-      Vec3 bodyCentre = mc.player == null ? head : EffectAnchor.origin(mc.player, event.getPartialTick().getGameTimeDeltaPartialTick(false), 0.9);
+      Vec3 bodyCentre = mc.player == null ? head : EffectAnchor.origin(mc.player, event.getCamera().getPartialTickTime(), 0.9);
       Vec3 localHead;
       if (mc.player != null && EffectSpace.active(mc.player)) {
          localRotation = EffectSpace.rotation();
-         Vec3 playerPos = mc.player.getPosition(event.getPartialTick().getGameTimeDeltaPartialTick(false));
+         Vec3 playerPos = mc.player.getPosition(event.getCamera().getPartialTickTime());
          localCamPos = EffectSpace.toLocal(localRotation, camPos.subtract(playerPos));
          localHead = EffectSpace.toLocal(localRotation, head.subtract(playerPos));
          localAxis = EffectSpace.toLocal(localRotation, axis);
@@ -636,7 +667,18 @@ public final class RawMeteorRenderer {
    }
 
    private static void beginPass() {
-      previousProgram = GL11.glGetInteger(35725);
+      previousProgram = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
+      previousVao = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
+      previousUnit = GL11.glGetInteger(GL13.GL_ACTIVE_TEXTURE);
+      GL13.glActiveTexture(GL13.GL_TEXTURE1);
+      previousTex1 = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+      GL13.glActiveTexture(GL13.GL_TEXTURE0);
+      previousTex0 = GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
+      previousDepthMask = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+      srcRgb = GL11.glGetInteger(GL14.GL_BLEND_SRC_RGB);
+      dstRgb = GL11.glGetInteger(GL14.GL_BLEND_DST_RGB);
+      srcAlpha = GL11.glGetInteger(GL14.GL_BLEND_SRC_ALPHA);
+      dstAlpha = GL11.glGetInteger(GL14.GL_BLEND_DST_ALPHA);
       depthWasEnabled = GL11.glIsEnabled(2929);
       blendWasEnabled = GL11.glIsEnabled(3042);
       cullWasEnabled = GL11.glIsEnabled(2884);
@@ -647,21 +689,26 @@ public final class RawMeteorRenderer {
    }
 
    private static void endPass() {
-      GL30.glBindVertexArray(0);
+      GL30.glBindVertexArray(previousVao);
       GL20.glUseProgram(previousProgram);
-      if (!blendWasEnabled) {
-         GL11.glDisable(3042);
-      }
+      GL13.glActiveTexture(GL13.GL_TEXTURE1);
+      GL11.glBindTexture(GL11.GL_TEXTURE_2D, previousTex1);
+      GL13.glActiveTexture(GL13.GL_TEXTURE0);
+      GL11.glBindTexture(GL11.GL_TEXTURE_2D, previousTex0);
+      GL13.glActiveTexture(previousUnit);
+      GL11.glDepthMask(previousDepthMask);
+      GL14.glBlendFuncSeparate(srcRgb, dstRgb, srcAlpha, dstAlpha);
+      restoreCapability(GL11.GL_BLEND, blendWasEnabled);
+      restoreCapability(GL11.GL_DEPTH_TEST, depthWasEnabled);
+      restoreCapability(GL11.GL_CULL_FACE, cullWasEnabled);
+   }
 
-      if (depthWasEnabled) {
-         GL11.glEnable(2929);
+   private static void restoreCapability(int cap, boolean enabled) {
+      if (enabled) {
+         GL11.glEnable(cap);
+      } else {
+         GL11.glDisable(cap);
       }
-
-      if (cullWasEnabled) {
-         GL11.glEnable(2884);
-      }
-
-      RenderSystem.setShader(() -> null);
    }
 
    static void uploadCameraBasis(Camera camera, Minecraft mc, int rightLoc, int upLoc, int forwardLoc, int tanLoc, int aspectLoc) {
@@ -716,7 +763,7 @@ public final class RawMeteorRenderer {
    }
 
    private static boolean ensureInitialized() {
-      if (program != -1) {
+      if (!failed && program > 0) {
          return true;
       } else if (failed) {
          return false;
@@ -791,8 +838,6 @@ public final class RawMeteorRenderer {
                   uGrainSeed = GL20.glGetUniformLocation(aberrationProgram, "uSeed");
                   uAberrationRes = GL20.glGetUniformLocation(aberrationProgram, "uRes");
                   vao = GL30.glGenVertexArrays();
-                  GL30.glBindVertexArray(vao);
-                  GL30.glBindVertexArray(0);
                   LOG.info("[projectmach] volumetric shader compiled (program {})", program);
                   return true;
                }

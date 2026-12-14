@@ -65,5 +65,9 @@ public class MachDriveItem extends ArmorItem {
 
    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
       tooltip.add(Component.translatable("item.projectmach.mach_drive.desc").withStyle(ChatFormatting.GRAY));
+      if (CuriosCompat.available()) {
+         tooltip.add(Component.translatable("item.projectmach.mach_drive.curio").withStyle(ChatFormatting.AQUA));
+         tooltip.add(Component.translatable("item.projectmach.mach_drive.curio_stats").withStyle(ChatFormatting.BLUE));
+      }
    }
 }

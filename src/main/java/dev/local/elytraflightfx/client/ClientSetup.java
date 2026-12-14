@@ -7,6 +7,9 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 
 public final class ClientSetup {
    public static void init(IEventBus modBus) {
+      modBus.addListener(DriveShellLayer::register);
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, DriveShellLayer::beginFrame);
+      NeoForge.EVENT_BUS.register(new DriveLighting());
       NeoForge.EVENT_BUS.register(new Throttle());
       NeoForge.EVENT_BUS.register(new ClientFxHandler());
       NeoForge.EVENT_BUS.register(new FovHandler());
@@ -17,6 +20,8 @@ public final class ClientSetup {
          event.registerReloadListener((ResourceManagerReloadListener)resources -> {
             postFx.reload();
             AfterburnerFx.invalidateThrusterMesh();
+            DriveLighting.invalidate();
+            OdStarfield.reload();
          })
       );
       NeoForge.EVENT_BUS.register(new DabrBoost());
@@ -24,6 +29,8 @@ public final class ClientSetup {
       NeoForge.EVENT_BUS.register(new TerrainLoadOverlay());
       NeoForge.EVENT_BUS.register(new PreloadMarkerRenderer());
       NeoForge.EVENT_BUS.register(new ContrailRenderer());
+      NeoForge.EVENT_BUS.register(new WingVaporRenderer());
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre.class, FlightModelPass::beginFrame);
       NeoForge.EVENT_BUS.register(new SelfModelFallback());
       NeoForge.EVENT_BUS.register(new CameraController());
       NeoForge.EVENT_BUS.register(new FlightFeel());
@@ -64,6 +71,8 @@ public final class ClientSetup {
       NeoForge.EVENT_BUS.register(new Milestones());
       NeoForge.EVENT_BUS.register(new HoverMining());
       modBus.addListener(ControlPanelKey::registerKey);
+      modBus.addListener(HudEditScreen::registerKey);
+      NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.client.event.ClientTickEvent.Post.class, HudEditScreen::onClientTick);
       modBus.addListener(MsdfFont::onRegisterShaders);
       modBus.addListener(HudRing::onRegisterShaders);
       modBus.addListener(HudShape::onRegisterShaders);
@@ -71,6 +80,7 @@ public final class ClientSetup {
       modBus.addListener(HudOd::onRegisterShaders);
       modBus.addListener(HudStageFx::onRegisterShaders);
       modBus.addListener(HudAttitude::onRegisterShaders);
+      modBus.addListener(WingVaporShader::onRegisterShaders);
       modBus.addListener(HudFuel::onRegisterShaders);
       modBus.addListener(HudFpm::onRegisterShaders);
       modBus.addListener(PanelRing::onRegisterShaders);

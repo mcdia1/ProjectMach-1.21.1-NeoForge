@@ -18,6 +18,8 @@ import org.joml.Vector3f;
 public final class EffectEditMode {
    private static final double FAKE_SPEED = 1.6;
    private static boolean active;
+   private static LocalPlayer editingPlayer;
+   private static boolean enteredWithUnit;
    private static Vec3 anchor = Vec3.ZERO;
    private static Vec3 savedPos = Vec3.ZERO;
    private static Vec3 savedMotion = Vec3.ZERO;
@@ -51,6 +53,8 @@ public final class EffectEditMode {
          }
 
          active = true;
+         editingPlayer = player;
+         enteredWithUnit = ElytraPhysics.wearingUnit(player);
          effectId = id;
          savedPos = player.position();
          savedMotion = player.getDeltaMovement();
@@ -73,7 +77,7 @@ public final class EffectEditMode {
          active = false;
          Minecraft mc = Minecraft.getInstance();
          LocalPlayer player = mc.player;
-         if (player != null) {
+         if (player != null && player == editingPlayer) {
             ((EntitySharedFlagInvoker)player).projectmach$setSharedFlag(7, false);
             player.setNoGravity(savedNoGravity);
             player.setDeltaMovement(savedMotion);
@@ -81,6 +85,7 @@ public final class EffectEditMode {
             player.fallDistance = 0.0F;
          }
 
+         editingPlayer = null;
          CameraController.setEditOrbit(false, 0.0F, 0.0F);
          CameraController.setMode(savedMode);
          if (mc.options != null) {
@@ -94,7 +99,7 @@ public final class EffectEditMode {
       if (active) {
          Minecraft mc = Minecraft.getInstance();
          LocalPlayer player = mc.player;
-         if (player != null && mc.level != null) {
+         if (player != null && player == editingPlayer && mc.level != null && (!enteredWithUnit || ElytraPhysics.wearingUnit(player))) {
             ((EntitySharedFlagInvoker)player).projectmach$setSharedFlag(7, true);
             player.setNoGravity(true);
             player.fallDistance = 0.0F;

@@ -88,6 +88,10 @@ public final class EffectOffsets {
       return meteor(id) ? 6.0 : 2.5;
    }
 
+   static Vec3 defaultShellOffset() {
+      return new Vec3(JETPACK_SHELL[0], JETPACK_SHELL[1], JETPACK_SHELL[2]);
+   }
+
    private static double[] fresh(String id) {
       double[] v = new double[]{0.0, 0.0, 0.0, defaultScale(id), 1.0, defaultSpacing(id)};
       if ("thruster".equals(id)) {

@@ -1,7 +1,8 @@
 package dev.local.elytraflightfx.mixin.ysm;
 
 import dev.local.elytraflightfx.client.MachProbe;
-import dev.local.elytraflightfx.client.RealisticFlight;
+import dev.local.elytraflightfx.client.YsmFlightPose;
+import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,8 +23,8 @@ public class YsmVariableEvalMixin {
       cancellable = true,
       remap = false
    )
-   private static void projectmach$zeroHeadYaw(CallbackInfoReturnable<Object> cir) {
-      if (RealisticFlight.isYsmGlideVarsNeutralized()) {
+   private static void projectmach$zeroHeadYaw(@Coerce Object context, CallbackInfoReturnable<Object> cir) {
+      if (YsmFlightPose.neutralize(context)) {
          projectmach$probe("head_yaw");
          cir.setReturnValue(0.0F);
       }
@@ -35,8 +36,8 @@ public class YsmVariableEvalMixin {
       cancellable = true,
       remap = false
    )
-   private static void projectmach$zeroHeadPitch(CallbackInfoReturnable<Object> cir) {
-      if (RealisticFlight.isYsmGlideVarsNeutralized()) {
+   private static void projectmach$zeroHeadPitch(@Coerce Object context, CallbackInfoReturnable<Object> cir) {
+      if (YsmFlightPose.neutralize(context)) {
          projectmach$probe("head_pitch");
          cir.setReturnValue(0.0F);
       }
@@ -48,8 +49,8 @@ public class YsmVariableEvalMixin {
       cancellable = true,
       remap = false
    )
-   private static void projectmach$zeroElytraRotZ(CallbackInfoReturnable<Object> cir) {
-      if (RealisticFlight.isYsmGlideVarsNeutralized()) {
+   private static void projectmach$zeroElytraRotZ(@Coerce Object context, CallbackInfoReturnable<Object> cir) {
+      if (YsmFlightPose.neutralize(context)) {
          projectmach$probe("elytra_rot_z");
          cir.setReturnValue(0.0D);
       }

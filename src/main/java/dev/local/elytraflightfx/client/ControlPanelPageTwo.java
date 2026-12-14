@@ -44,92 +44,13 @@ final class ControlPanelPageTwo {
    }
 
    static void render(GuiGraphics graphics, List<PanelHit> hits) {
-      float displayTop = 57.0F;
-      float colorTop = 57.0F + boxHeight(6) + 6.0F;
+      float displayHeight = compactBoxHeight(8);
+      float colorTop = CONTENT_TOP + displayHeight + 6.0F;
       float settingsTop = colorTop + boxHeight(0) + 6.0F;
-      float audioTop = 57.0F;
       float keysTop = settingsTop + boxHeight(1) + 6.0F;
       if (PanelDraw.pushBlock(PanelDraw.pageBlock(0.02F, 0.18F), 8.0F)) {
-         box(14.0F, 57.0F, 340.0F, boxHeight(6), "display");
-         float rowTop = 57.0F + boxRowStart();
-         row(
-            14.0F,
-            340.0F,
-            rowTop,
-            "hud",
-            null,
-            painters -> toggle(
-               345.0F, rowTop, (Boolean)FxConfig.ENABLE_HUD.get(), true, hits, () -> setBoolean(FxConfig.ENABLE_HUD, !(Boolean)FxConfig.ENABLE_HUD.get())
-            )
-         );
-         row(
-            14.0F,
-            340.0F,
-            rowTop + 21.0F,
-            "hideHand",
-            null,
-            painters -> toggle(
-               345.0F,
-               rowTop + 21.0F,
-               (Boolean)FxConfig.HIDE_HAND_FIRST_PERSON.get(),
-               true,
-               hits,
-               () -> setBoolean(FxConfig.HIDE_HAND_FIRST_PERSON, !(Boolean)FxConfig.HIDE_HAND_FIRST_PERSON.get())
-            )
-         );
-         row(
-            14.0F,
-            340.0F,
-            rowTop + 42.0F,
-            "unit",
-            null,
-            painters -> segmented(345.0F, rowTop + 42.0F, new String[]{"KPH", "MPH"}, FxConfig.usingMph() ? 1 : 0, hits, index -> {
-               FxConfig.setValue(FxConfig.SPEED_UNIT, index == 1 ? FxConfig.SpeedUnit.MPH : FxConfig.SpeedUnit.KPH);
-               FxConfig.saveClient();
-            })
-         );
-         row(
-            14.0F,
-            340.0F,
-            rowTop + 63.0F,
-            "jetpack",
-            null,
-            painters -> toggle(
-               345.0F,
-               rowTop + 63.0F,
-               (Boolean)FxConfig.JETPACK_ENABLED.get(),
-               true,
-               hits,
-               () -> setBoolean(FxConfig.JETPACK_ENABLED, !(Boolean)FxConfig.JETPACK_ENABLED.get())
-            )
-         );
-         row(
-            14.0F,
-            340.0F,
-            rowTop + 84.0F,
-            "contrail",
-            null,
-            painters -> toggle(
-               345.0F,
-               rowTop + 84.0F,
-               (Boolean)FxConfig.ENABLE_CONTRAIL.get(),
-               true,
-               hits,
-               () -> setBoolean(FxConfig.ENABLE_CONTRAIL, !(Boolean)FxConfig.ENABLE_CONTRAIL.get())
-            )
-         );
-         row(14.0F, 340.0F, rowTop + 105.0F, "chunkSkip", null, painters -> {
-            Minecraft mc = Minecraft.getInstance();
-            boolean on = mc.level != null && FxConfig.chunkSkipEnabled(mc.level);
-            toggle(345.0F, rowTop + 105.0F, on, true, hits, () -> {
-               Minecraft current = Minecraft.getInstance();
-               boolean next = current.level == null || !FxConfig.chunkSkipEnabled(current.level);
-               FxConfig.setChunkSkipForAll(next);
-               if (!next && current.player != null && ChunkSkip.isSkipping()) {
-                  ServerBridge.current(current).syncPlayer(current.player);
-               }
-            });
-         });
+         box(COL_A_X, CONTENT_TOP, COL_W, displayHeight, "display");
+         displayRows(CONTENT_TOP + boxRowStart(), hits);
          PanelDraw.popBlock();
       }
 
@@ -149,6 +70,7 @@ final class ControlPanelPageTwo {
             FxConfig.setValue(FxConfig.MANEUVER_STICK_SENSITIVITY, cfg);
             FxConfig.saveClient();
          }, 0.8041237113402062);
+         PanelDraw.popBlock();
       }
 
       if (PanelDraw.pushBlock(PanelDraw.pageBlock(0.04F, 0.18F), 8.0F)) {
@@ -334,6 +256,64 @@ final class ControlPanelPageTwo {
       }
    }
 
+   private static final FxConfig.DriveLightMode[] DRIVE_MODES = {
+      FxConfig.DriveLightMode.AUTO, FxConfig.DriveLightMode.NATIVE,
+      FxConfig.DriveLightMode.ADAPTIVE, FxConfig.DriveLightMode.VANILLA
+   };
+   private static final String[] DRIVE_ZH = {"自动", "原生", "自适应", "原始（默认/基础）"};
+   private static final String[] DRIVE_EN = {"AUTO", "NATIVE", "ADAPTIVE", "VANILLA"};
+
+   private static void displayRows(float top, List<PanelHit> hits) {
+      float right = COL_A_X + COL_W - PAD_X;
+      row(COL_A_X, COL_W, top, "hud", null, painters -> {
+         button(right - 70.0F, top, PanelText.t("调整位置", "POSITION"), hits, HudEditScreen::openEditor, 62.0F);
+         toggle(right, top, FxConfig.ENABLE_HUD.get(), true, hits,
+            () -> setBoolean(FxConfig.ENABLE_HUD, !FxConfig.ENABLE_HUD.get()));
+      });
+      displaySwitch(top + COMPACT_ROW, "hideHand", FxConfig.HIDE_HAND_FIRST_PERSON, true, hits);
+      float unitTop = top + 2 * COMPACT_ROW;
+      row(COL_A_X, COL_W, unitTop, "unit", null, painters ->
+         segmented(right, unitTop, new String[]{"KPH", "MPH"}, FxConfig.usingMph() ? 1 : 0, hits, index -> {
+            FxConfig.setValue(FxConfig.SPEED_UNIT, index == 1 ? FxConfig.SpeedUnit.MPH : FxConfig.SpeedUnit.KPH);
+            FxConfig.saveClient();
+         }));
+      displaySwitch(top + 3 * COMPACT_ROW, "jetpack", FxConfig.JETPACK_ENABLED, true, hits);
+      displaySwitch(top + 4 * COMPACT_ROW, "alwaysShowDrive", FxConfig.ALWAYS_SHOW_DRIVE, FxConfig.JETPACK_ENABLED.get(), hits);
+      float modeTop = top + 5 * COMPACT_ROW;
+      row(COL_A_X, COL_W, modeTop, "driveMode", null, painters -> {
+         // A legacy disabled lighting config uses packed light. Picking another mode opts back in.
+         var selected = FxConfig.DRIVE_LIGHT_ENABLED.get() ? FxConfig.DRIVE_LIGHT_MODE.get() : FxConfig.DriveLightMode.VANILLA;
+         int active = 0;
+         for (int i = 0; i < DRIVE_MODES.length; i++) if (DRIVE_MODES[i] == selected) active = i;
+         segmented(right, modeTop, PanelText.chinese ? DRIVE_ZH : DRIVE_EN, active, hits, index -> {
+            if (FxConfig.setValue(FxConfig.DRIVE_LIGHT_MODE, DRIVE_MODES[index])) {
+               if (!FxConfig.DRIVE_LIGHT_ENABLED.get()) FxConfig.setValue(FxConfig.DRIVE_LIGHT_ENABLED, true);
+               FxConfig.saveClient();
+               DriveLighting.invalidate();
+            }
+         });
+      });
+      displaySwitch(top + 6 * COMPACT_ROW, "contrail", FxConfig.ENABLE_CONTRAIL, true, hits);
+      float skipTop = top + 7 * COMPACT_ROW;
+      row(COL_A_X, COL_W, skipTop, "chunkSkip", null, painters -> {
+         Minecraft mc = Minecraft.getInstance();
+         boolean on = mc.level != null && FxConfig.chunkSkipEnabled(mc.level);
+         toggle(right, skipTop, on, true, hits, () -> {
+            Minecraft current = Minecraft.getInstance();
+            boolean next = current.level == null || !FxConfig.chunkSkipEnabled(current.level);
+            FxConfig.setChunkSkipForAll(next);
+            if (!next && current.player != null && ChunkSkip.isSkipping()) {
+               ServerBridge.current(current).syncPlayer(current.player);
+            }
+         });
+      });
+   }
+
+   private static void displaySwitch(float top, String key, BooleanValue value, boolean enabled, List<PanelHit> hits) {
+      row(COL_A_X, COL_W, top, key, null, painters ->
+         toggle(COL_A_X + COL_W - PAD_X, top, enabled && value.get(), enabled, hits, () -> setBoolean(value, !value.get())));
+   }
+
    private static void keyBinds(float boxX, float top, float width, List<PanelHit> hits) {
       float columnWidth = width / 3.0F;
 
@@ -424,7 +404,9 @@ final class ControlPanelPageTwo {
          case "jetpackBuild" -> PanelText.t("构建背包", "JETPACK BUILD");
          case "hideHand" -> PanelText.t("隐藏第一人称手", "HIDE HAND");
          case "unit" -> PanelText.t("速度单位", "SPEED UNIT");
-         case "jetpack" -> PanelText.t("超音速喷气背包", "SUPERSONIC JETPACK");
+         case "jetpack" -> PanelText.t("推进单元", "MACH DRIVE");
+         case "alwaysShowDrive" -> PanelText.t("装备后常显", "ALWAYS SHOW WHEN EQUIPPED");
+         case "driveMode" -> PanelText.t("推进单元渲染模式", "DRIVE MODE");
          case "contrail" -> PanelText.t("航迹云", "CONTRAIL");
          case "chunkSkip" -> PanelText.t("区块跳过", "CHUNK SKIP");
          case "fxPreview" -> PanelText.t("特效预览", "EFFECT PREVIEW");
@@ -469,7 +451,7 @@ final class ControlPanelPageTwo {
       PanelDraw.box(boxX, boxY, 24.0F, 12.0F, 0.0F, on ? PanelDraw.BLUE : PanelDraw.SURFACE, enabled ? PanelDraw.LINE_BLUE : PanelDraw.LINE, 1.0F);
       PanelDraw.fill(boxX + (on ? 13.0F : 1.0F), boxY + 1.0F, 8.0F, 10.0F, on ? -1 : PanelDraw.FAINT);
       if (enabled) {
-         hits.add(new PanelHit(boxX - 34.0F, boxY - 4.0F, 58.0F, 20.0F, () -> {
+         hits.add(new PanelHit(boxX - 34.0F, boxY - 2.0F, 58.0F, 15.0F, () -> {
             PanelSounds.switchValue();
             action.run();
          }));
@@ -504,7 +486,7 @@ final class ControlPanelPageTwo {
          }
 
          x += widths[i];
-         if (i > 0 && i < labels.length) {
+         if (i + 1 < labels.length) {
             PanelDraw.vline(x, top, 16.0F, PanelDraw.LINE_BLUE);
          }
       }

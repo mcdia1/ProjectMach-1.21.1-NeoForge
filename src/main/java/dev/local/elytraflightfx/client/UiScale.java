@@ -29,6 +29,13 @@ final class UiScale {
       graphics.pose().pushPose();
       graphics.pose().translate(originX, originY, 0.0F);
       graphics.pose().scale(scale, scale, 1.0F);
+      graphics.pose().translate(HudPositionScreen.currentX(), HudPositionScreen.currentY(), 0.0);
+   }
+
+   static void pushFlightMarker(GuiGraphics graphics) {
+      // The flight-path marker is aligned with the world, independent of panel placement.
+      graphics.pose().pushPose();
+      graphics.pose().translate(-HudPositionScreen.currentX(), -HudPositionScreen.currentY(), 0.0);
    }
 
    static void popHud(GuiGraphics graphics) {

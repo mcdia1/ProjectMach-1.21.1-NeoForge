@@ -5,11 +5,13 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ServerFloatingGuardMixin",
+    "AbsorptionDurationAccessor",
     "CurioElytraStartMixin",
     "CurioElytraKeepMixin",
     "LegacyPilotDataMixin"
   ],
   "client": [
+    "LightTextureAccessor",
     "LivingEntityTravelMixin",
     "LivingEntityWalkAnimMixin",
     "ClientPacketListenerMotionMixin",

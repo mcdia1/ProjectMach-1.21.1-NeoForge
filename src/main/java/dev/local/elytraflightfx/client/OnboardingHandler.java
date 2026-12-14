@@ -1,40 +1,37 @@
 package dev.local.elytraflightfx.client;
 
+import dev.local.elytraflightfx.network.ProgressNetwork;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.TitleScreen;
-import net.neoforged.neoforge.client.event.ScreenEvent.Init.Post;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 public final class OnboardingHandler {
-   private static boolean shownThisLaunch;
+   private static boolean pending;
+
+   public static void request() {
+      pending = true;
+   }
+
+   static void complete() {
+      if (pending) {
+         ProgressNetwork.confirmOnboarding();
+         pending = false;
+      }
+   }
 
    @SubscribeEvent
-   public void onScreenInit(Post event) {
-      if (!shownThisLaunch) {
-         if (event.getScreen() instanceof TitleScreen && !(event.getScreen() instanceof OnboardingScreen)) {
-            shownThisLaunch = true;
-            if (!alreadyCompleted()) {
-               Minecraft mc = Minecraft.getInstance();
-               mc.execute(() -> mc.setScreen(new OnboardingScreen()));
-            }
-         }
-      }
+   public void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+      pending = false;
    }
 
-   public static void markCompleted() {
-      try {
-         FMLPaths.CONFIGDIR.get().resolve("projectmach-onboarding.done").toFile().createNewFile();
-         MachProbe.event("onboarding", "completed");
-      } catch (Throwable var1) {
-      }
-   }
-
-   public static boolean alreadyCompleted() {
-      try {
-         return FMLPaths.CONFIGDIR.get().resolve("projectmach-onboarding.done").toFile().exists();
-      } catch (Throwable var1) {
-         return false;
+   @SubscribeEvent
+   public void onClientTick(ClientTickEvent.Post event) {
+      if (!pending) return;
+      Minecraft mc = Minecraft.getInstance();
+      if (mc.player != null && mc.level != null && mc.player.isAlive() && !mc.player.isSpectator()
+         && mc.screen == null && mc.getOverlay() == null) {
+         mc.setScreen(new OnboardingScreen());
       }
    }
 }

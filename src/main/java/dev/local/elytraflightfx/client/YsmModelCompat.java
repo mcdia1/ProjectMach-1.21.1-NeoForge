@@ -4,6 +4,8 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Optional;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,7 +18,8 @@ final class YsmModelCompat {
    }
 
    static boolean renders(Entity entity) {
-      if (entity == null || Bindings.INSTANCE == null) {
+      if (entity == null || !(ModList.get().isLoaded("yes_steve_model") || ModList.get().isLoaded("ysm"))
+         || Bindings.INSTANCE == null) {
          return false;
       }
       try {
@@ -24,6 +27,30 @@ final class YsmModelCompat {
       } catch (ReflectiveOperationException | LinkageError | RuntimeException error) {
          warn(error);
          return false;
+      }
+   }
+
+   // YSM evaluates variables for many players. Resolve the owner from the evaluation
+   // context, so one pilot's animation cannot pin other players' head rotations.
+   private static final class AnimationContext {
+      static final Method OWNER = resolve();
+      private static Method resolve() {
+         try {
+            return Class.forName("com.elfmcys.yesstevemodel.O000o00000000OOoO0OooOO0")
+               .getMethod("oOo0OO0O0o000OO0O000oo0o");
+         } catch (ReflectiveOperationException | LinkageError error) {
+            return null;
+         }
+      }
+   }
+
+   static Player animationPlayer(Object context) {
+      Method owner = AnimationContext.OWNER;
+      if (context == null || owner == null || !owner.getDeclaringClass().isInstance(context)) return null;
+      try {
+         return owner.invoke(context) instanceof Player player ? player : null;
+      } catch (ReflectiveOperationException | LinkageError error) {
+         return null;
       }
    }
 

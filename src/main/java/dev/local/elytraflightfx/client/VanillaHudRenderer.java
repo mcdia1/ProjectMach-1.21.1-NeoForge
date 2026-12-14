@@ -35,14 +35,14 @@ public final class VanillaHudRenderer {
          if (!UiSpecRenderer.suspended) {
             if (event.getName().equals(VanillaGuiLayers.HOTBAR)) {
                if (!ControlPanelScreen.isOpen() && !EffectEditMode.isActive() && !CountdownOverlay.impactActive()) {
-                  if (!FxConfig.SPEC.isLoaded() || (Boolean)FxConfig.ENABLE_HUD.get()) {
+                  if (Minecraft.getInstance().screen instanceof HudPositionScreen || !FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_HUD.get()) {
                      Minecraft mc = Minecraft.getInstance();
                      LocalPlayer player = mc.player;
                      if (player != null && !mc.options.hideGui && !player.isSpectator()) {
                         boolean debugHud = HudDebugLink.active();
                         if (ElytraPhysics.wearingUnit(player) || debugHud) {
                            int stage = debugHud ? HudDebugLink.stage() : DabrBoost.getStage();
-                           if (debugHud || stage != 0 || !FxConfig.SPEC.isLoaded() || !(Boolean)FxConfig.HUD_ONLY_IN_OVERDRIVE.get()) {
+                           if (mc.screen instanceof HudPositionScreen || debugHud || stage != 0 || !FxConfig.SPEC.isLoaded() || !(Boolean)FxConfig.HUD_ONLY_IN_OVERDRIVE.get()) {
                               UiSpec.ensureLoaded();
                               UiSpec.tickReload();
                               refreshPalette();
@@ -66,7 +66,12 @@ public final class VanillaHudRenderer {
                               try {
                                  if (flying) {
                                     this.renderFlight(graphics, mc.font, player, width, height, time, spec);
-                                    this.renderFpm(graphics, width, height);
+                                    UiScale.pushFlightMarker(graphics);
+                                    try {
+                                       this.renderFpm(graphics, width, height);
+                                    } finally {
+                                       graphics.pose().popPose();
+                                    }
                                  } else {
                                     this.renderIdle(graphics, mc.font, player, width, height, time, spec);
                                  }

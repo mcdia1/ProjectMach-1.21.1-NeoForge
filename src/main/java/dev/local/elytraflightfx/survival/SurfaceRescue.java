@@ -2,6 +2,7 @@ package dev.local.elytraflightfx.survival;
 
 import dev.local.elytraflightfx.client.ChunkSkip;
 import dev.local.elytraflightfx.client.MachProbe;
+import dev.local.elytraflightfx.item.MachDriveItem;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -46,7 +47,10 @@ public final class SurfaceRescue {
          int bx = (int)Math.floor(x);
          int bz = (int)Math.floor(z);
          SurfaceRescue.Request existing = REQUESTS.get(id);
-         if (existing == null || existing.x != bx || existing.z != bz) {
+         if (existing == null || existing.x != bx || existing.z != bz || existing.dimension != dimension || existing.reason != reason) {
+            if (existing != null) {
+               releaseTicket(server, existing);
+            }
             SurfaceRescue.Request request = new SurfaceRescue.Request(id, dimension, bx, bz, reason);
             REQUESTS.put(id, request);
             armTicket(server, request);
@@ -155,7 +159,8 @@ public final class SurfaceRescue {
                SurfaceRescue.Request request = iterator.next().getValue();
                ServerPlayer player = server.getPlayerList().getPlayer(request.id);
                ServerLevel level = server.getLevel(request.dimension);
-               if (player != null && level != null) {
+               if (player != null && level != null && player.serverLevel() == level && player.isAlive()
+                  && !player.isSpectator() && MachDriveItem.isWorn(player) && ++request.age <= 120) {
                   if (level.getChunkSource().getChunkNow(request.x >> 4, request.z >> 4) == null) {
                      armTicket(server, request);
                   } else {
@@ -234,6 +239,7 @@ public final class SurfaceRescue {
       final int x;
       final int z;
       final int reason;
+      int age;
       ChunkPos ticket;
 
       Request(UUID id, ResourceKey<Level> dimension, int x, int z, int reason) {

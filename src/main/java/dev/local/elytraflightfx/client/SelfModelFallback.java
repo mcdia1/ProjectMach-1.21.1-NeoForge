@@ -8,7 +8,6 @@ import java.util.Locale;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
@@ -248,8 +247,8 @@ public class SelfModelFallback {
                      PoseStack poseStack = event.getPoseStack();
                      BufferSource buffers = mc.renderBuffers().bufferSource();
                      EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
-                     int packedLight = packedLight(mc, player.blockPosition());
                      float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+                     int packedLight = packedLight(mc, player, partialTick);
                      double dx = position.x - camera.x;
                      double dy = position.y - camera.y;
                      double dz = position.z - camera.z;
@@ -269,7 +268,8 @@ public class SelfModelFallback {
                         flightPoseHoldUntil = mc.level.getGameTime() + 4L;
                      }
                      Quaternionf flightQuat = hasLastFlightAttitude && (realisticNow || flightPoseRamp > 0.002F)
-                        ? new Quaternionf(lastFlightAttitude).rotateY(ysmModel ? (float)Math.toRadians(bodyYawSmooth) : (float)Math.PI)
+                        ? (ysmModel ? YsmFlightPose.rotation(lastFlightAttitude, bodyYawSmooth)
+                                    : new Quaternionf(lastFlightAttitude).rotateY((float)Math.PI))
                         : null;
                      boolean holdModelAxes = realisticNow
                         || (ElytraPhysics.ownsLimbAnimation(player) && mc.level.getGameTime() < flightPoseHoldUntil);
@@ -298,9 +298,8 @@ public class SelfModelFallback {
                         Quaternionf hoverQuat = ysmModel
                            ? new Quaternionf()
                            : new Quaternionf().rotationY((float)Math.toRadians(180.0F - bodyYawSmooth));
-                        boolean proneTip = !ysmModel || RealisticFlight.isYsmPronePose();
                         Quaternionf endQuat = flightQuat;
-                        if (flightQuat != null && proneTip) {
+                        if (flightQuat != null && !ysmModel) {
                            endQuat = new Quaternionf(flightQuat).mul(Axis.XP.rotationDegrees(-90.0F));
                         }
 
@@ -387,7 +386,6 @@ public class SelfModelFallback {
                      }
 
                      buffers.endBatch();
-                     AfterburnerFx.capturePilotDepth(mc, partialTick);
                      if (disintegrating) {
                         SelfModelWire.draw(partialTick, mc.level == null ? 0.0 : mc.level.getGameTime());
                      }
@@ -403,14 +401,14 @@ public class SelfModelFallback {
       }
    }
 
-   private static int packedLight(Minecraft mc, BlockPos pos) {
-      if (clientChunkUsable(mc, pos.getX() >> 4, pos.getZ() >> 4)) {
-         return LevelRenderer.getLightColor(mc.level, pos);
-      } else {
-         int skyDarken = mc.level.getSkyDarken();
-         int sky = Math.max(0, 15 - skyDarken * 15 / 11);
-         return LightTexture.pack(0, sky);
+   private static int packedLight(Minecraft mc, LocalPlayer player, float partial) {
+      BlockPos probe = BlockPos.containing(player.getLightProbePosition(partial));
+      if (mc.level.hasChunkAt(probe)) {
+         return mc.getEntityRenderDispatcher().getPackedLightCoords(player, partial);
       }
+      // Flight may outrun chunk streaming. Never synthesize a sky under a ceiling.
+      int sky = DriveLighting.specialLightmap(mc.level) ? 0 : Math.max(0, 15 - mc.level.getSkyDarken() * 15 / 11);
+      return LightTexture.pack(player.isOnFire() ? 15 : 0, sky);
    }
 
    private static boolean clientChunkUsable(Minecraft mc, int chunkX, int chunkZ) {

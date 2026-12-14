@@ -8,7 +8,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.bus.api.SubscribeEvent;
 
 public class HudEditScreen extends Screen {
    public static final KeyMapping HUD_EDIT_KEY = new KeyMapping("key.projectmach.hud_edit", Type.KEYSYM, 296, "key.categories.projectmach");
@@ -25,20 +24,22 @@ public class HudEditScreen extends Screen {
       event.register(HUD_EDIT_KEY);
    }
 
-   @SubscribeEvent
-   public void onClientTick(ClientTickEvent.Post event) {
-      {
-         Minecraft mc = Minecraft.getInstance();
-         if (mc.player != null && mc.level != null) {
-            HudLayout.ensureLoaded(mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight());
-            HudLayout.reloadIfChanged();
-            if (mc.screen == null) {
-               if (ClientKeys.pressed(HUD_EDIT_KEY) && CoreGate.allowPanel()) {
-                  mc.setScreen(new HudEditScreen());
-                  HudLayout.save();
-               }
-            }
+   public static void onClientTick(ClientTickEvent.Post event) {
+      Minecraft mc = Minecraft.getInstance();
+      while (HUD_EDIT_KEY.consumeClick()) {
+         if (mc.player != null && mc.level != null && mc.screen == null && mc.getOverlay() == null
+            && !mc.player.isSpectator() && ElytraPhysics.wearingUnit(mc.player)) {
+            openEditor();
          }
+      }
+   }
+
+   static void openEditor() {
+      Minecraft mc = Minecraft.getInstance();
+      if (UiSpecRenderer.enabled || UiSkin.vanilla()) {
+         mc.setScreen(new HudPositionScreen());
+      } else {
+         mc.setScreen(new HudEditScreen());
       }
    }
 

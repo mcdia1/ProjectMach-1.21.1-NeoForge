@@ -2,6 +2,7 @@ package dev.local.elytraflightfx.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.local.elytraflightfx.client.ContrailRenderer;
+import dev.local.elytraflightfx.client.FlightModelPass;
 import dev.local.elytraflightfx.client.MachProbe;
 import dev.local.elytraflightfx.client.RealisticFlight;
 import dev.local.elytraflightfx.client.SelfModelFallback;
@@ -15,6 +16,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin({PlayerRenderer.class})
 public abstract class PlayerRendererElytraPoseMixin {
+   @Inject(method = "scale(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;F)V",
+      at = @At("HEAD"))
+   private void projectmach$captureDrivePose(AbstractClientPlayer player, PoseStack pose, float partial, CallbackInfo ci) {
+      if (player instanceof net.minecraft.client.player.LocalPlayer) {
+         FlightModelPass.captureDrivePose(player, pose.last().pose());
+      }
+   }
+
    @Inject(
       method = {"setupRotations(Lnet/minecraft/client/player/AbstractClientPlayer;Lcom/mojang/blaze3d/vertex/PoseStack;FFFF)V"},
       at = {@At("HEAD")},
@@ -23,6 +32,7 @@ public abstract class PlayerRendererElytraPoseMixin {
    private void projectmach$aircraftPose(
       AbstractClientPlayer player, PoseStack poseStack, float limbSwing, float limbSwingAmount, float partialTicks, float scale, CallbackInfo ci
    ) {
+      FlightModelPass.vanillaPose(player);
       boolean remote = ContrailRenderer.noteRemotePoseHook(player);
       if (remote && ContrailRenderer.shouldReplaceRemotePose(player)) {
          ci.cancel();

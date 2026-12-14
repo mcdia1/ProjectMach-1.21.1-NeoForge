@@ -1,0 +1,15 @@
+{
+  "blend": { "func": "add", "srcrgb": "srcalpha", "dstrgb": "1-srcalpha", "srcalpha": "one", "dstalpha": "1-srcalpha" },
+  "vertex": "projectmach:mach_wing_vapor",
+  "fragment": "projectmach:mach_wing_vapor",
+  "attributes": [ "Position", "UV0", "Color" ],
+  "samplers": [],
+  "uniforms": [
+    { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1] },
+    { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1] },
+    { "name": "ColorModulator", "type": "float", "count": 4, "values": [1,1,1,1] },
+    { "name": "GameTime", "type": "float", "count": 1, "values": [0] },
+    { "name": "SkyTint", "type": "float", "count": 3, "values": [0.80,0.88,0.98] },
+    { "name": "Params", "type": "float", "count": 4, "values": [1,1,1,1] }
+  ]
+}

@@ -125,7 +125,7 @@ public class UiSpecRenderer {
    public void onRenderOverlay(Post event) {
       if (!UiSkin.vanilla()) {
          if (!ControlPanelScreen.isOpen() && !EffectEditMode.isActive()) {
-            if (!FxConfig.SPEC.isLoaded() || (Boolean)FxConfig.ENABLE_HUD.get()) {
+            if (Minecraft.getInstance().screen instanceof HudPositionScreen || !FxConfig.SPEC.isLoaded() || FxConfig.ENABLE_HUD.get()) {
                if (enabled && !suspended && event.getName().equals(VanillaGuiLayers.HOTBAR)) {
                   Minecraft mc = Minecraft.getInstance();
                   LocalPlayer player = mc.player;
@@ -156,7 +156,12 @@ public class UiSpecRenderer {
                               } else if (element.type.equals("fuel")) {
                                  renderFuel(graphics, element, w, h);
                               } else if (element.type.equals("fpm")) {
-                                 renderFpm(graphics, element, w, h);
+                                 UiScale.pushFlightMarker(graphics);
+                                 try {
+                                    renderFpm(graphics, element, w, h);
+                                 } finally {
+                                    graphics.pose().popPose();
+                                 }
                               } else if (element.type.equals("progress")) {
                                  renderProgress(graphics, element, w, h);
                               } else if (element.type.equals("ap")) {

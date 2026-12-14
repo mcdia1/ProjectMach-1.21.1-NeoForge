@@ -1,5 +1,7 @@
 package dev.local.elytraflightfx.survival;
 
+import dev.local.elytraflightfx.item.MachDriveItem;
+import net.minecraft.nbt.CompoundTag;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -25,9 +27,8 @@ import org.slf4j.LoggerFactory;
 public final class BodyGuard {
    private static final Logger LOG = LoggerFactory.getLogger("ProjectMach");
    private static final int LEASE_TICKS = 200;
-   private static final int SWEEP_INTERVAL_TICKS = 20;
+   private static final String PARKING = "projectmach:temporary_parking";
    private static final Map<UUID, Long> PROTECTED_UNTIL = new HashMap<>();
-   private static final Map<UUID, Boolean> PREVIOUS_NO_GRAVITY = new HashMap<>();
    private static long serverTicks;
 
    private BodyGuard() {
@@ -36,10 +37,15 @@ public final class BodyGuard {
    public static void protect(ServerPlayer player, boolean on) {
       if (player != null) {
          UUID id = player.getUUID();
-         if (on) {
-            boolean fresh = PROTECTED_UNTIL.put(id, serverTicks + 200L) == null;
+         if (on && canPark(player)) {
+            boolean fresh = PROTECTED_UNTIL.put(id, serverTicks + LEASE_TICKS) == null;
             if (fresh) {
-               PREVIOUS_NO_GRAVITY.put(id, player.isNoGravity());
+               // The player can be saved while in transit, before the logout event.
+               CompoundTag previous = new CompoundTag();
+               previous.putBoolean("NoGravity", player.isNoGravity());
+               previous.putBoolean("Invulnerable", player.isInvulnerable());
+               previous.putBoolean("Gliding", player.isFallFlying());
+               player.getPersistentData().put(PARKING, previous);
                player.setInvulnerable(true);
                keepParked(player);
                LOG.info("[projectmach] body guard on for {} (the server copy is frozen during the chunk skip)", player.getName().getString());
@@ -48,13 +54,13 @@ public final class BodyGuard {
             }
          } else if (PROTECTED_UNTIL.remove(id) != null) {
             releaseParking(player);
-            if (player.isInvulnerable()) {
-               player.setInvulnerable(false);
-            }
-
             LOG.info("[projectmach] body guard off for {}", player.getName().getString());
          }
       }
+   }
+
+   private static boolean canPark(ServerPlayer player) {
+      return player.isAlive() && !player.isSpectator() && MachDriveItem.isWorn(player);
    }
 
    private static void keepParked(ServerPlayer player) {
@@ -78,9 +84,15 @@ public final class BodyGuard {
    }
 
    private static void releaseParking(ServerPlayer player) {
-      Boolean previous = PREVIOUS_NO_GRAVITY.remove(player.getUUID());
-      if (previous != null && player.isNoGravity() != previous) {
-         player.setNoGravity(previous);
+      CompoundTag data = player.getPersistentData();
+      if (data.contains(PARKING, 10)) {
+         CompoundTag previous = data.getCompound(PARKING);
+         data.remove(PARKING);
+         player.setNoGravity(previous.getBoolean("NoGravity"));
+         player.setInvulnerable(previous.getBoolean("Invulnerable"));
+         if (player.isFallFlying() && (!previous.getBoolean("Gliding") || !canPark(player))) {
+            player.stopFallFlying();
+         }
       }
    }
 
@@ -95,40 +107,19 @@ public final class BodyGuard {
 
    @SubscribeEvent
    public static void onServerTick(ServerTickEvent.Post event) {
-      {
-         serverTicks++;
-         if (!PROTECTED_UNTIL.isEmpty()) {
-            MinecraftServer server = event.getServer();
-            if (server != null) {
-               Iterator<Entry<UUID, Long>> park = PROTECTED_UNTIL.entrySet().iterator();
-
-               while (park.hasNext()) {
-                  ServerPlayer player = server.getPlayerList().getPlayer(park.next().getKey());
-                  if (player != null) {
-                     keepParked(player);
-                  }
-               }
-
-               if (serverTicks % 20L == 0L) {
-                  park = PROTECTED_UNTIL.entrySet().iterator();
-
-                  while (park.hasNext()) {
-                     Entry<UUID, Long> entry = park.next();
-                     if (entry.getValue() <= serverTicks) {
-                        park.remove();
-                        ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
-                        if (player != null) {
-                           releaseParking(player);
-                           if (player.isInvulnerable()) {
-                              player.setInvulnerable(false);
-                           }
-
-                           LOG.info("[projectmach] body guard expired for {} (no refresh from the client)", player.getName().getString());
-                        }
-                     }
-                  }
-               }
+      serverTicks++;
+      MinecraftServer server = event.getServer();
+      Iterator<Entry<UUID, Long>> park = PROTECTED_UNTIL.entrySet().iterator();
+      while (park.hasNext()) {
+         Entry<UUID, Long> entry = park.next();
+         ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+         if (player == null || !canPark(player) || entry.getValue() <= serverTicks) {
+            park.remove();
+            if (player != null) {
+               releaseParking(player);
             }
+         } else {
+            keepParked(player);
          }
       }
    }
@@ -166,11 +157,7 @@ public final class BodyGuard {
    }
 
    private static void clear(ServerPlayer player) {
-      if (PROTECTED_UNTIL.remove(player.getUUID()) != null) {
-         releaseParking(player);
-         if (player.isInvulnerable()) {
-            player.setInvulnerable(false);
-         }
-      }
+      PROTECTED_UNTIL.remove(player.getUUID());
+      releaseParking(player);
    }
 }

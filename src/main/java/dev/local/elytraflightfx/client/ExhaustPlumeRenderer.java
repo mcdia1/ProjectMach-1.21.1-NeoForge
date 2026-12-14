@@ -26,7 +26,7 @@ public final class ExhaustPlumeRenderer {
       if (event.getStage() == Stage.AFTER_ENTITIES) {
          Minecraft mc = Minecraft.getInstance();
          LocalPlayer player = mc.player;
-         if (player != null && mc.level != null && DabrBoost.isActive()) {
+         if (player != null && mc.level != null && DabrBoost.isActive() && !FlightModelPass.hideDriveVisuals(player)) {
             Vec3 motion = player.getDeltaMovement();
             double speed = motion.length();
             if (!(speed < 0.15)) {

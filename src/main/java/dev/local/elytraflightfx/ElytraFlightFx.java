@@ -103,6 +103,7 @@ public class ElytraFlightFx {
       container.registerConfig(Type.CLIENT, FxConfig.SPEC);
       container.registerConfig(Type.SERVER, SurvivalConfig.SPEC);
       modBus.addListener(SurvivalNetwork::register);
+      modBus.addListener(dev.local.elytraflightfx.network.ProgressNetwork::register);
       modBus.addListener(ContrailNetwork::register);
       SOUNDS.register(modBus);
       ModItems.MATERIALS.register(modBus);

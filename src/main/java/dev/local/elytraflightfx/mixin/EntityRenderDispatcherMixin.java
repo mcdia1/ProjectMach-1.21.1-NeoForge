@@ -2,6 +2,8 @@ package dev.local.elytraflightfx.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.local.elytraflightfx.client.ContrailRenderer;
+import dev.local.elytraflightfx.client.DriveShellLayer;
+import dev.local.elytraflightfx.client.FlightModelPass;
 import dev.local.elytraflightfx.client.SelfModelFallback;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
@@ -30,8 +32,12 @@ public class EntityRenderDispatcherMixin {
       int packedLight,
       CallbackInfo ci
    ) {
-      if (SelfModelFallback.suppressVanillaRender(entity) || ContrailRenderer.suppressVanillaRender(entity)) {
+      boolean suppressed = SelfModelFallback.suppressVanillaRender(entity) || ContrailRenderer.suppressVanillaRender(entity);
+      DriveShellLayer.onDispatch(entity, suppressed, x, y, z, poseStack, bufferSource, packedLight);
+      if (suppressed) {
          ci.cancel();
+      } else {
+         FlightModelPass.dispatched(entity);
       }
    }
 }

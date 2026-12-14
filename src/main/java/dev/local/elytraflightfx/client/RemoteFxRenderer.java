@@ -2,6 +2,7 @@ package dev.local.elytraflightfx.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.local.elytraflightfx.FxConfig;
+import dev.local.elytraflightfx.client.compat.IrisCompat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -105,7 +106,8 @@ public final class RemoteFxRenderer {
    @SubscribeEvent
    public void onRenderLevelStage(RenderLevelStageEvent event) {
       if (!ControlPanelScreen.isOpen()) {
-         if (event.getStage() == Stage.AFTER_LEVEL) {
+         if (event.getStage() == Stage.AFTER_LEVEL && !IrisCompat.renderingShadowPass()) {
+            boolean pack = IrisCompat.shaderPackInUse();
             Minecraft mc = Minecraft.getInstance();
             if (mc.level != null && mc.player != null && mc.options != null) {
                long nowMs = System.currentTimeMillis();
@@ -139,41 +141,44 @@ public final class RemoteFxRenderer {
                         }
                      }
 
-                     if (!NEAR.isEmpty() && AfterburnerFx.beginRemotePass()) {
-                        Vector3f worldForward = new Vector3f(camera.getLookVector());
-                        Vector3f worldUp = new Vector3f(camera.getUpVector());
-                        Vector3f worldRight = new Vector3f(camera.getLeftVector()).negate();
+                     boolean rawDrive = pack && AfterburnerFx.mode(pack) == FxConfig.ThrusterMode.RAW_GL;
+                     try (PackState stateGuard = rawDrive && !NEAR.isEmpty() ? new PackState(false, PackState.limit()) : null) {
+                        if (!NEAR.isEmpty() && AfterburnerFx.beginRemotePass()) {
+                           Vector3f worldForward = new Vector3f(camera.getLookVector());
+                           Vector3f worldUp = new Vector3f(camera.getUpVector());
+                           Vector3f worldRight = new Vector3f(camera.getLeftVector()).negate();
 
-                        try {
-                           for (ContrailRenderer.RemoteFxState state : NEAR) {
-                              if ((state.fxFlags & 1) != 0 && state.hasAttitude) {
-                                 boolean overdrive = (state.fxFlags & 4) != 0;
-                                 float plume = Math.max(0.0F, Math.min(1.0F, state.plume));
-                                 float reveal = Math.max(0.0F, Math.min(1.0F, state.reveal));
-                                 if (!overdrive
-                                    && (!(plume < 0.01F) || !(reveal < 0.01F))
-                                    && !ContrailRenderer.lineOfSightBlocked(mc, camPos, new Vec3(state.x, state.y, state.z))) {
-                                    AfterburnerFx.drawRemoteFx(
-                                       mc,
-                                       camPos,
-                                       state.x,
-                                       state.y,
-                                       state.z,
-                                       new Quaternionf(state.attitude),
-                                       plume,
-                                       reveal,
-                                       1.5F,
-                                       false,
-                                       worldForward,
-                                       worldUp,
-                                       worldRight,
-                                       time
-                                    );
+                           try {
+                              for (ContrailRenderer.RemoteFxState state : NEAR) {
+                                 if ((state.fxFlags & 1) != 0 && state.hasAttitude) {
+                                    boolean overdrive = (state.fxFlags & 4) != 0;
+                                    float plume = Math.max(0.0F, Math.min(1.0F, state.plume));
+                                    float reveal = DriveShellLayer.submitted(state.entityId) ? 0 : Math.max(0.0F, Math.min(1.0F, state.reveal));
+                                    if (!overdrive
+                                       && (!(plume < 0.01F) || !(reveal < 0.01F))
+                                       && !ContrailRenderer.lineOfSightBlocked(mc, camPos, new Vec3(state.x, state.y, state.z))) {
+                                       AfterburnerFx.drawRemoteFx(
+                                          state.entityId, mc,
+                                          camPos,
+                                          state.x,
+                                          state.y,
+                                          state.z,
+                                          new Quaternionf(state.attitude),
+                                          plume,
+                                          reveal,
+                                          1.5F,
+                                          false,
+                                          worldForward,
+                                          worldUp,
+                                          worldRight,
+                                          time
+                                       );
+                                    }
                                  }
                               }
+                           } finally {
+                              AfterburnerFx.endRemotePass();
                            }
-                        } finally {
-                           AfterburnerFx.endRemotePass();
                         }
                      }
 
@@ -429,7 +434,7 @@ public final class RemoteFxRenderer {
                         int previousTexture1 = GL11.glGetInteger(32873);
                         GL13.glActiveTexture(previousActiveTexture);
 
-                        try {
+                        try (PackState guard = pack ? new PackState(false, PackState.limit()) : null) {
                            GL11.glDisable(2929);
                            GL11.glDepthMask(false);
                            GL11.glDisable(2884);
@@ -478,7 +483,7 @@ public final class RemoteFxRenderer {
                            LOG.error("[projectmach] remote fx draw failed", var52);
                         } finally {
                            GL11.glDepthMask(depthMask);
-                           if (!blendWasEnabled) {
+                           if (!pack && !blendWasEnabled) {
                               GL11.glDisable(3042);
                            }
 
@@ -493,7 +498,7 @@ public final class RemoteFxRenderer {
                            GL13.glActiveTexture(33985);
                            GL11.glBindTexture(3553, previousTexture1);
                            GL13.glActiveTexture(previousActiveTexture);
-                           RenderSystem.setShader(() -> (ShaderInstance)null);
+                           if (!pack) RenderSystem.setShader(() -> (ShaderInstance)null);
                         }
                      }
                   }
@@ -562,8 +567,9 @@ public final class RemoteFxRenderer {
                uProj22 = GL20.glGetUniformLocation(program, "uProj22");
                uProj32 = GL20.glGetUniformLocation(program, "uProj32");
                vao = GL30.glGenVertexArrays();
+               int priorVao = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
                GL30.glBindVertexArray(vao);
-               GL30.glBindVertexArray(0);
+               GL30.glBindVertexArray(priorVao);
                LOG.info("[projectmach] remote fx shader compiled (program {})", program);
                return true;
             }

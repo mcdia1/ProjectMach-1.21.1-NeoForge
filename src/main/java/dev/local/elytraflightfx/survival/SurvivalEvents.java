@@ -1,6 +1,8 @@
 package dev.local.elytraflightfx.survival;
 
+import dev.local.elytraflightfx.compat.CurioDriveBenefits;
 import dev.local.elytraflightfx.item.MachDriveItem;
+import dev.local.elytraflightfx.network.ProgressNetwork;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -41,7 +43,11 @@ public final class SurvivalEvents {
          MinecraftServer server = event.getServer();
          if (server != null) {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+               CurioDriveBenefits.tick(player);
                ItemStack worn = MachCoreData.wornCore(player);
+               if (!worn.isEmpty() && player.tickCount % 20 == 0) {
+                  ProgressNetwork.checkDrive(player);
+               }
                boolean offlineBefore = !worn.isEmpty() && MachCoreData.offline(worn);
                double burstBefore = worn.isEmpty() ? 0.0 : MachCoreData.burstFuel(worn) + MachCoreData.burstHeat(worn);
                if (!worn.isEmpty() && !offlineBefore) {
@@ -65,6 +71,7 @@ public final class SurvivalEvents {
    public static void onLogin(PlayerLoggedInEvent event) {
       if (event.getEntity() instanceof ServerPlayer player) {
          SurvivalNetwork.send(player);
+         ProgressNetwork.onLogin(player);
       }
    }
 

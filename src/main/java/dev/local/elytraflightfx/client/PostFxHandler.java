@@ -108,7 +108,7 @@ public class PostFxHandler {
                         }
 
                         this.applyUniforms(throttle, ripple, takeoff, time, shakeScale);
-                        this.chain.process(event.getPartialTick().getGameTimeDeltaPartialTick(false));
+                        processColorOnly(this.chain, event.getPartialTick().getGameTimeDeltaPartialTick(false));
                      } catch (Exception error) {
                         this.failed = true;
                         LOG.warn("[projectmach] Sonic boom post effect failed. It will retry after a resource reload.", error);
@@ -121,6 +121,20 @@ public class PostFxHandler {
                }
             }
          }
+      }
+   }
+
+   private static void processColorOnly(PostChain chain, float partialTick) {
+      // The final 1.21.1 blit clears main and draws a full-screen quad with GL_ALWAYS.
+      // Mask both depth writes so the subsequent drive and exhaust see the pilot and terrain.
+      boolean depthWrite = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+      int depthFunc = GL11.glGetInteger(GL11.GL_DEPTH_FUNC);
+      try {
+         RenderSystem.depthMask(false);
+         chain.process(partialTick);
+      } finally {
+         RenderSystem.depthFunc(depthFunc);
+         RenderSystem.depthMask(depthWrite);
       }
    }
 

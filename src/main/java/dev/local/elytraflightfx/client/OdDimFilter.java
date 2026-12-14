@@ -67,6 +67,12 @@ public final class OdDimFilter {
             GL20.glLinkProgram(program);
             if (GL20.glGetProgrami(program, 35714) == 0) {
                LOG.error("[projectmach] od dim link: {}", GL20.glGetProgramInfoLog(program));
+               GL20.glDeleteShader(vs);
+               GL20.glDeleteShader(fs);
+               GL20.glDeleteProgram(program);
+               program = -1;
+               failed = true;
+               return false;
             }
 
             GL20.glDeleteShader(vs);

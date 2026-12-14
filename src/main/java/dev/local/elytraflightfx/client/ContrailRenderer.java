@@ -4,7 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.local.elytraflightfx.FxConfig;
 import dev.local.elytraflightfx.network.ContrailNetwork;
-import java.lang.reflect.Method;
+import dev.local.elytraflightfx.client.compat.IrisCompat;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.charset.StandardCharsets;
@@ -201,9 +201,7 @@ public final class ContrailRenderer {
    private static int lastDrawnVertices;
    private static int lastGlError;
    private static boolean loggedFirstDraw;
-   private static boolean irisLookedUp;
-   private static Method irisShaderPackInUse;
-   private static Object irisApiInstance;
+
    private static final String VERTEX_SOURCE = "#version 150\n\n// Clip space is baked on the CPU (double precision, and it removes any matrix uniform upload as a\n// failure point). The GPU only does the perspective divide.\nin vec4  aClip;\nin vec2  aUv;\nin float aAlpha;\n\nout vec2  vUv;\nout float vAlpha;\n\nvoid main() {\n    vUv = aUv;\n    vAlpha = aAlpha;\n    gl_Position = aClip;\n}\n";
    private static final String FRAGMENT_SOURCE = "#version 150\n\nuniform sampler2D uTex;\nuniform sampler2D uDepth;\nuniform vec2  uScreen;\nuniform float uBrightness;\nuniform int uDebug;\nuniform int uUseDepth;\n\nin vec2  vUv;\nin float vAlpha;\n\nout vec4 fragColor;\n\nvoid main() {\n    if (uDebug == 1) {\n        fragColor = vec4(1.0, 0.0, 1.0, 1.0);\n        return;\n    }\n    if (uUseDepth == 1) {\n        // Copy of the scene depth: real occlusion for trees, walls, caves, everything.\n        float scene = texture(uDepth, gl_FragCoord.xy / uScreen).r;\n        if (gl_FragCoord.z > scene + 0.00001) {\n            discard;\n        }\n    }\n    vec4 cloud = texture(uTex, vUv);\n    fragColor = vec4(cloud.rgb * uBrightness, cloud.a * vAlpha);\n}\n";
    private static final String[] FLIGHT_BANDS_AIR = new String[]{"near", "low", "mid"};
@@ -296,6 +294,20 @@ public final class ContrailRenderer {
    private static final double[] SCRATCH_A = new double[4];
    private static final double[] SCRATCH_B = new double[4];
    private static long effectDepthCacheUntilNanos;
+   // Only the sky pass requires proof of a same-frame, same-view, unclipped copy.
+   private static int skyDepthSource = -1;
+   private static final int[] skyViewport = new int[4];
+
+   @SubscribeEvent
+   public void invalidateSkyCopy(net.neoforged.neoforge.client.event.RenderFrameEvent.Pre event) {
+      skyDepthSource = -1;
+   }
+
+   static boolean matchesSkyDepth(int texture, int target, int[] viewport) {
+      return gpuDepthActive && depthKnownGood && texture == depthTex && target > 0
+         && target == skyDepthSource && target != depthFbo
+         && java.util.Arrays.equals(viewport, skyViewport);
+   }
    private static long effectDepthLogMs;
    private static int fxDepthFbo = -1;
    private static int fxDepthTex = -1;
@@ -553,6 +565,12 @@ public final class ContrailRenderer {
       boolean hovering = !fallFlying && (driven.flags & 4) != 0;
       driven.entity.setOnGround(!fallFlying && !hovering);
       EntitySharedFlags.setFallFlying(driven.entity, fallFlying);
+   }
+
+   static boolean isRemoteGliding(Entity entity) {
+      ContrailRenderer.Driven driven = DRIVEN.get(entity.getId());
+      return driven != null && driven.entity == entity && (driven.flags & 2) != 0
+         && System.currentTimeMillis() - driven.lastMs <= 500L;
    }
 
    public static boolean isRemoteHovering(Entity entity) {
@@ -1751,6 +1769,21 @@ public final class ContrailRenderer {
       }
    }
 
+   // Called synchronously inside renderDrivenPlayers. Do not advance the network interpolator here.
+   static float driveLayerReveal(Entity player) {
+      Driven d = poseProbeDriven;
+      if (!renderingDrivenInternally || d == null || d.entity != player || (d.fxFlags & 5) != 1
+         || System.currentTimeMillis() - d.fxFreshMs > 1000L) return 0;
+      // A newly equipped pilot may never have flown. The existing reveal field carries
+      // the wearer's choice even when the packet has no flight quaternion.
+      return d.attitudeFlag && d.hasAttitude ? d.renderReveal : d.fxReveal;
+   }
+
+   static boolean driveUsesFlightPose(Entity player) {
+      Driven d = poseProbeDriven;
+      return renderingDrivenInternally && d != null && d.entity == player && d.attitudeFlag && d.hasAttitude;
+   }
+
    public static void collectRemoteFx(List<ContrailRenderer.RemoteFxState> out, float frameDtSeconds) {
       out.clear();
       if (!DRIVEN.isEmpty() && Minecraft.getInstance().level != null) {
@@ -1780,8 +1813,14 @@ public final class ContrailRenderer {
                driven.renderThrottle = driven.renderThrottle + (driven.fxThrottle - driven.renderThrottle) * ease;
                state.rawPlume = driven.fxPlume;
                state.rawReveal = driven.fxReveal;
-               state.plume = driven.renderPlume;
-               state.reveal = driven.renderReveal;
+               // Mask the rendered proxy only after smoothing. Switching back to the
+               // vanilla model resumes the current intensity without a new ignition.
+               boolean hideDrive = FlightModelPass.hideDriveVisuals(driven.entity);
+               state.plume = hideDrive ? 0.0F : driven.renderPlume;
+               // The entity layer handles a stationary backpack. Never reuse a stale
+               // in-flight orientation for the independent draw after landing.
+               state.reveal = hideDrive || (!driven.attitudeFlag && (driven.flags & 2) == 0)
+                  ? 0.0F : driven.renderReveal;
                state.throttle = driven.renderThrottle;
                state.countdownProgress = driven.fxCountdownProgress;
                state.odElapsed = driven.fxOdElapsed;
@@ -2279,7 +2318,7 @@ public final class ContrailRenderer {
                try {
                   if (depthSourceFbo >= 0) {
                      grid = " vals="
-                        + gridString(readDepthValues(depthSourceFbo, Math.max(1, mc.getWindow().getWidth()), Math.max(1, mc.getWindow().getHeight())));
+                        + SceneDepthSelector.gridString(SceneDepthSelector.readDepthValues(depthSourceFbo, Math.max(1, mc.getWindow().getWidth()), Math.max(1, mc.getWindow().getHeight())));
                   }
                } catch (Throwable var5) {
                }
@@ -2460,7 +2499,7 @@ public final class ContrailRenderer {
                   fxDepthLogMs = now;
                   LOG.info(
                      "[projectmach] effect depth draw={} {}x{} valid={} pilot={} real={} vals={}",
-                     new Object[]{drawFbo, width, height, fxDepthValid ? 1 : 0, depthHoldsPilot(mc, drawFbo, width, height) ? 1 : 0, real, gridString(values)}
+                     new Object[]{drawFbo, width, height, fxDepthValid ? 1 : 0, depthHoldsPilot(mc, drawFbo, width, height) ? 1 : 0, real, SceneDepthSelector.gridString(values)}
                   );
                }
             }
@@ -2556,6 +2595,7 @@ public final class ContrailRenderer {
    }
 
    private static void updateGpuDepth(Minecraft mc, int width, int height) {
+      skyDepthSource = -1;
       boolean shaderPack = irisShaderPackInUse();
       if (shaderPack != depthSourceIris) {
          depthSourceIris = shaderPack;
@@ -2593,46 +2633,12 @@ public final class ContrailRenderer {
       int previousDraw = GL11.glGetInteger(36006);
       if (--depthCheckCountdown <= 0) {
          depthCheckCountdown = gpuDepthActive ? 120 : 40;
-         int[] candidates = new int[]{previousDraw, mainFbo};
-         int chosen = -1;
-         boolean seenReal = false;
-         boolean seenImplausible = false;
-         boolean allOne = true;
-         StringBuilder diag = new StringBuilder();
-
-         for (int i = 0; i < candidates.length; i++) {
-            int candidate = candidates[i];
-            if (candidate >= 0 && (i != 1 || candidate != candidates[0])) {
-               float[] values = readDepthValues(candidate, width, height);
-               int real = 0;
-               boolean broken = false;
-
-               for (float value : values) {
-                  if (value < 0.9F) {
-                     broken = true;
-                  } else if (value < 0.99999F) {
-                     real++;
-                  }
-               }
-
-               if (diag.length() > 0) {
-                  diag.append(' ');
-               }
-
-               diag.append(candidate).append(':').append(gridString(values));
-               if (!broken) {
-                  allOne &= real == 0;
-                  if (real > 0) {
-                     seenReal = true;
-                     if (chosen < 0) {
-                        chosen = candidate;
-                     }
-                  }
-               } else {
-                  seenImplausible = true;
-               }
-            }
-         }
+         var selection = SceneDepthSelector.select(previousDraw, mainFbo, width, height, false);
+         int chosen = selection.chosen();
+         boolean seenReal = chosen >= 0;
+         boolean seenImplausible = selection.broken();
+         boolean allOne = selection.allOne();
+         String diag = selection.diag();
 
          diagnosticCountdown = (diagnosticCountdown + 1) % 600;
          if ((diagnosticCountdown == 0 || chosen != depthSourceFbo) && (seenReal || seenImplausible || diag.length() > 0)) {
@@ -2690,46 +2696,15 @@ public final class ContrailRenderer {
          if (blitError != 0) {
             gpuDepthActive = false;
             depthSourceFbo = -1;
+         } else if (gpuDepthActive && sourceFbo == previousDraw && sourceFbo == mainFbo
+               && !GL11.glIsEnabled(GL11.GL_SCISSOR_TEST)) {
+            GL11.glGetIntegerv(GL11.GL_VIEWPORT, skyViewport);
+            skyDepthSource = sourceFbo;
          }
       } finally {
          GL30.glBindFramebuffer(36008, previousRead);
          GL30.glBindFramebuffer(36009, previousDraw);
       }
-   }
-
-   private static float[] readDepthValues(int framebuffer, int width, int height) {
-      float[] values = new float[9];
-      int previousRead = GL11.glGetInteger(36010);
-
-      try {
-         GL30.glBindFramebuffer(36008, framebuffer);
-         int[] xs = new int[]{width / 2, width / 4, 3 * width / 4, width / 2, width / 8, 7 * width / 8, width / 8, width / 4, 3 * width / 4};
-         int[] ys = new int[]{height / 2, height / 2, height / 2, height / 4, height / 4, height / 4, height / 8, height / 8, height / 8};
-
-         for (int i = 0; i < values.length; i++) {
-            depthPixelBuffer.clear();
-            GL11.glReadPixels(xs[i], ys[i], 1, 1, 6402, 5126, depthPixelBuffer);
-            values[i] = depthPixelBuffer.get(0);
-         }
-      } finally {
-         GL30.glBindFramebuffer(36008, previousRead);
-      }
-
-      return values;
-   }
-
-   private static String gridString(float[] values) {
-      StringBuilder out = new StringBuilder();
-
-      for (int i = 0; i < values.length; i++) {
-         if (i > 0) {
-            out.append('/');
-         }
-
-         out.append(String.format("%.4f", values[i]));
-      }
-
-      return out.toString();
    }
 
    private static void destroyDepthTarget() {
@@ -2948,30 +2923,7 @@ public final class ContrailRenderer {
    }
 
    private static boolean irisShaderPackInUse() {
-      if (!irisLookedUp) {
-         irisLookedUp = true;
-
-         try {
-            Class<?> apiClass = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-            Object api = apiClass.getMethod("getInstance").invoke(null);
-            Method method = apiClass.getMethod("isShaderPackInUse");
-            irisApiInstance = api;
-            irisShaderPackInUse = method;
-         } catch (Throwable var4) {
-            irisApiInstance = null;
-            irisShaderPackInUse = null;
-         }
-      }
-
-      if (irisApiInstance != null && irisShaderPackInUse != null) {
-         try {
-            return Boolean.TRUE.equals(irisShaderPackInUse.invoke(irisApiInstance));
-         } catch (Throwable var3) {
-            return false;
-         }
-      } else {
-         return false;
-      }
+      return IrisCompat.shaderPackInUse();
    }
 
    private static void probeIfDue(Minecraft mc, boolean emitting) {
@@ -3155,7 +3107,8 @@ public final class ContrailRenderer {
             return null;
          } else {
             float yawRad = (float)Math.toRadians(180.0 - bodyYaw);
-            Quaternionf hover = this.customPosePath ? new Quaternionf() : new Quaternionf().rotationY(yawRad);
+            boolean custom = this.customPosePath || FlightModelPass.usesYsmPose(this.entity);
+            Quaternionf hover = custom ? new Quaternionf() : new Quaternionf().rotationY(yawRad);
             Quaternionf flight = new Quaternionf();
             if (this.hasAttitude) {
                double t;
@@ -3172,8 +3125,8 @@ public final class ContrailRenderer {
                flight.set(hover);
             }
 
-            if (this.customPosePath) {
-               flight.mul(new Quaternionf().rotationY((float)Math.toRadians(bodyYaw)));
+            if (custom) {
+               flight = YsmFlightPose.rotation(flight, bodyYaw);
             } else {
                flight.mul(new Quaternionf().rotationY((float) Math.PI));
                flight.mul(new Quaternionf().rotationX((float)Math.toRadians(-90.0)));

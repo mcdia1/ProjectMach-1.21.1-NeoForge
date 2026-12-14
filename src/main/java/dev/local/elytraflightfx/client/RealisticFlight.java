@@ -6,7 +6,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.common.ModConfigSpec.BooleanValue;
@@ -15,7 +14,6 @@ import net.neoforged.neoforge.common.ModConfigSpec.IntValue;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.ModList;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -491,9 +489,8 @@ public final class RealisticFlight {
       }
 
       velocity = Autopilot.apply(player, velocity);
-      player.noPhysics = skipCollision;
       player.setDeltaMovement(velocity);
-      player.move(MoverType.SELF, velocity);
+      ElytraPhysics.moveFlight(player, velocity, skipCollision);
       double gx = player.getX();
       double gy = player.getY();
       double gz = player.getZ();
@@ -545,31 +542,11 @@ public final class RealisticFlight {
    }
 
    public static Quaternionf getYsmModelRotation(float bodyYaw) {
-      Quaternionf q = new Quaternionf(RENDER_ATTITUDE);
-      q.mul(new Quaternionf().rotationY((float)Math.toRadians(bodyYaw)));
-      return q;
+      return YsmFlightPose.rotation(RENDER_ATTITUDE, bodyYaw);
    }
 
    public static boolean isYsmModelHandled() {
-      return ysmModelFlip();
-   }
-
-   public static boolean isYsmPronePose() {
-      return isYsmAnimMuted() && cfgBool(FxConfig.MANEUVER_YSM_PRONE, true);
-   }
-
-   public static boolean isYsmAnimMuted() {
-      return isYsmModelHandled() && cfgBool(FxConfig.MANEUVER_YSM_MUTE_ANIM, false) && isRealisticFlying(Minecraft.getInstance().player);
-   }
-
-   public static boolean isYsmGlideVarsNeutralized() {
-      return isYsmModelHandled() && cfgBool(FxConfig.MANEUVER_YSM_NEUTRAL_GLIDE, true) ? isRealisticFlying(Minecraft.getInstance().player) : false;
-   }
-
-   private static boolean ysmModelFlip() {
-      return cfgBool(FxConfig.MANEUVER_YSM_MODEL_FLIP, true)
-         && (ModList.get().isLoaded("yes_steve_model") || ModList.get().isLoaded("ysm"))
-         && YsmModelCompat.renders(Minecraft.getInstance().player);
+      return FlightModelPass.usesYsmPose(Minecraft.getInstance().player);
    }
 
    public static float getCamYaw(float partialTicks) {

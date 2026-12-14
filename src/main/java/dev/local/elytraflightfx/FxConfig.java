@@ -91,9 +91,52 @@ public final class FxConfig {
    public static final BooleanValue ENABLE_ARCS;
    public static final BooleanValue FIRST_PERSON_CLEAN;
    public static final BooleanValue JETPACK_ENABLED;
+   public static final BooleanValue ALWAYS_SHOW_DRIVE;
    public static final BooleanValue HIDE_HAND_FIRST_PERSON;
    public static final BooleanValue HIDE_CROSSHAIR_IN_FLIGHT;
    public static final BooleanValue ENABLE_CONTRAIL;
+   public enum DriveLightMode { AUTO, NATIVE, ADAPTIVE, VANILLA }
+   public static final BooleanValue DRIVE_LIGHT_ENABLED, DRIVE_OCCLUSION, DRIVE_LIGHT_DEBUG;
+   public static final EnumValue<DriveLightMode> DRIVE_LIGHT_MODE;
+   public static final IntValue DRIVE_LIGHT_RADIUS, DRIVE_MAX_LIGHTS, DRIVE_UPDATE_RATE;
+   public static final DoubleValue DRIVE_SMOOTHING_TAU;
+
+   public enum ThrusterMode { AUTO, RAW_GL, VANILLA_RENDERTYPE, DISABLED_WITH_PACK }
+   public enum VaporMode { AUTO, FORCE_SHADER, VANILLA_RENDERTYPE, DISABLED_WITH_PACK }
+   public enum VaporType { ENTITY_TRANSLUCENT, ENTITY_TRANSLUCENT_EMISSIVE, EYES }
+   public static final EnumValue<ThrusterMode> THRUSTER_SHADER_PACK_MODE;
+   public static final BooleanValue THRUSTER_LIMIT_DRAW_BUFFERS;
+   public static final DoubleValue THRUSTER_SHADER_PACK_EXPOSURE;
+   public static final DoubleValue THRUSTER_SHADER_PACK_GAMMA;
+   public static final BooleanValue THRUSTER_DEBUG_LOG;
+   public static final EnumValue<VaporMode> WING_VAPOR_SHADER_PACK_MODE;
+   public static final EnumValue<VaporType> WING_VAPOR_IRIS_RENDER_TYPE;
+   public static final IntValue WING_VAPOR_FALLBACK_LAYERS;
+   public static final DoubleValue WING_VAPOR_FALLBACK_BRIGHTNESS;
+   public static final DoubleValue WING_VAPOR_SHADER_PACK_BRIGHTNESS;
+   public static final BooleanValue WING_VAPOR_DEBUG_LOG;
+   public static final BooleanValue WING_VAPOR_ENABLED;
+   public static final IntValue WING_VAPOR_LIFETIME_TICKS;
+   public static final DoubleValue WING_VAPOR_SAMPLE_SPACING;
+   public static final IntValue WING_VAPOR_MAX_POINTS;
+   public static final DoubleValue WING_VAPOR_START_WIDTH;
+   public static final DoubleValue WING_VAPOR_GROW_WIDTH;
+   public static final DoubleValue WING_VAPOR_TIP_HALF_SPAN;
+   public static final DoubleValue WING_VAPOR_TIP_FORWARD_OFFSET;
+   public static final DoubleValue WING_VAPOR_TIP_UP_OFFSET;
+   public static final DoubleValue WING_VAPOR_G_START;
+   public static final DoubleValue WING_VAPOR_G_FULL;
+   public static final DoubleValue WING_VAPOR_OMEGA_START;
+   public static final DoubleValue WING_VAPOR_OMEGA_FULL;
+   public static final DoubleValue WING_VAPOR_MIN_SPEED;
+   public static final DoubleValue WING_VAPOR_FULL_SPEED;
+   public static final DoubleValue WING_VAPOR_RISE_RATE;
+   public static final DoubleValue WING_VAPOR_FALL_RATE;
+   public static final DoubleValue WING_VAPOR_NOISE;
+   public static final DoubleValue WING_VAPOR_SOFTNESS;
+   public static final DoubleValue WING_VAPOR_STREAK_FREQUENCY;
+   public static final DoubleValue WING_VAPOR_BRIGHTNESS;
+   public static final DoubleValue WING_VAPOR_RENDER_DISTANCE;
    public static final DoubleValue CONTRAIL_LIFETIME_SECONDS;
    public static final DoubleValue CONTRAIL_WIDTH_SCALE;
    public static final DoubleValue CONTRAIL_START_GAP;
@@ -1124,8 +1167,8 @@ public final class FxConfig {
       b.pop();
       b.push("hud");
       ENABLE_HUD = b.comment("Show the speed / Mach / altitude readout.").define("enableHud", true);
-      HUD_OFFSET_X = b.comment("Whole HUD horizontal offset in GUI pixels (positive moves it right).").defineInRange("hudOffsetX", 0.0, -300.0, 300.0);
-      HUD_OFFSET_Y = b.comment("Whole HUD vertical offset in GUI pixels (positive moves it down).").defineInRange("hudOffsetY", 0.0, -300.0, 300.0);
+      HUD_OFFSET_X = b.comment("Instrument panel horizontal offset in 854x480 HUD units (positive moves it right).").defineInRange("hudOffsetX", 0.0, -300.0, 300.0);
+      HUD_OFFSET_Y = b.comment("Instrument panel vertical offset in 854x480 HUD units (positive moves it down).").defineInRange("hudOffsetY", 0.0, -300.0, 300.0);
       MILESTONE_SONIC_BARRIER = b.comment("Internal: the sound barrier milestone has already been granted.").define("milestoneSonicBarrier", false);
       MILESTONE_OVERDRIVE = b.comment("Internal: the overdrive milestone has already been granted.").define("milestoneOverdrive", false);
       MILESTONE_BORDER_LEAP = b.comment("Internal: the border leap milestone has already been granted.").define("milestoneBorderLeap", false);
@@ -1150,9 +1193,11 @@ public final class FxConfig {
       b.comment("Per effect switches. Turn one off to isolate what the others are doing.").push("effects");
       ENABLE_FIRE = b.comment("OVERDRIVE fire trail: the big flame of the overload.").define("enableFire", true);
       JETPACK_ENABLED = b.comment(
-            "Foot thruster pack: the shell strapped to the pilot's feet, with its own materialise / stow animation and engine sound. Turn it off to fly with the flame and the magic circle only - the afterburner itself keeps working, only the pack disappears."
+            "Show the Mach drive shell on the pilot's back. The afterburner works independently."
          )
          .define("enableJetpack", true);
+      ALWAYS_SHOW_DRIVE = b.comment("Keep the drive visible while equipped, including before takeoff. Requires enableJetpack.")
+         .define("alwaysShowDrive", false);
       ENABLE_AURA = b.comment(
             "Supersonic aura: the small flame that trails the aircraft once it is past Mach 1, before the OVERDRIVE fireball. This is a different effect from the speed lines."
          )
@@ -1193,6 +1238,87 @@ public final class FxConfig {
             "Contrails stop condensing above this radar altitude too: 20000 blocks (20 km) by default. Same rule as the lower bound - a trail already in the air keeps hanging until it ages out."
          )
          .defineInRange("contrailMaxAltitude", 20000.0, 0.0, 200000.0);
+      b.pop();
+      b.comment("Lighting for the non-emissive drive shell only.").push("driveLighting");
+      DRIVE_LIGHT_ENABLED = b.comment("Disable to use vanilla packed entity light.").define("enabled", true);
+      DRIVE_LIGHT_MODE = b.comment("AUTO prefers the entity layer under shaders. ADAPTIVE uses independent world probes.")
+         .defineEnum("mode", DriveLightMode.AUTO);
+      DRIVE_LIGHT_RADIUS = b.defineInRange("localLightRadius", 12, 4, 16);
+      DRIVE_MAX_LIGHTS = b.defineInRange("maxLights", 6, 1, 8);
+      DRIVE_OCCLUSION = b.comment("Test walls and pilot in independent mode.").define("occlusionEnabled", true);
+      DRIVE_UPDATE_RATE = b.comment("Target probe rate per second (quantized to ticks).").defineInRange("updateRate", 5, 5, 10);
+      DRIVE_SMOOTHING_TAU = b.comment("Exponential response time in seconds.").defineInRange("smoothingTau", 0.15, 0.05, 0.6);
+      DRIVE_LIGHT_DEBUG = b.define("debugLighting", false);
+      b.pop();
+      b.comment("Optional Iris integration. Without an active shader pack the original paths are used.").push("irisCompat");
+      THRUSTER_SHADER_PACK_MODE = b.comment("AUTO keeps the ray-marched flame. VANILLA_RENDERTYPE uses the simplified textured mesh and quads.")
+         .defineEnum("thrusterShaderPackMode", ThrusterMode.AUTO);
+      THRUSTER_LIMIT_DRAW_BUFFERS = b.comment("Limit raw effects, including forced vapor shader, to color attachment zero. Disable for A/B diagnosis only.")
+         .define("thrusterLimitDrawBuffers", true);
+      THRUSTER_SHADER_PACK_EXPOSURE = b.comment("Raw RGB multiplier before gamma. Compare 1, 2 and 3.")
+         .defineInRange("thrusterShaderPackExposure", 1.0, 0.0, 8.0);
+      THRUSTER_SHADER_PACK_GAMMA = b.comment("Raw output gamma. 1 preserves the original transfer.")
+         .defineInRange("thrusterShaderPackGamma", 1.0, 0.25, 4.0);
+      THRUSTER_DEBUG_LOG = b.comment("Log framebuffer and sampled depth status on changes.")
+         .define("thrusterDebugLog", false);
+      WING_VAPOR_SHADER_PACK_MODE = b.comment("AUTO uses vanilla RenderType when a pack is active.")
+         .defineEnum("wingVaporShaderPackMode", VaporMode.AUTO);
+      WING_VAPOR_IRIS_RENDER_TYPE = b.comment("Shader pack path. EYES is additive.")
+         .defineEnum("wingVaporIrisRenderType", VaporType.ENTITY_TRANSLUCENT);
+      WING_VAPOR_FALLBACK_LAYERS = b.comment("Number of textured layers.")
+         .defineInRange("wingVaporFallbackLayers", 3, 2, 3);
+      WING_VAPOR_FALLBACK_BRIGHTNESS = b.comment("Tint multiplier of the textured layers.")
+         .defineInRange("wingVaporFallbackBrightness", 1.0, 0.0, 3.0);
+      WING_VAPOR_SHADER_PACK_BRIGHTNESS = b.comment("Extra brightness for FORCE_SHADER only.")
+         .defineInRange("wingVaporShaderPackBrightness", 1.0, 0.0, 8.0);
+      WING_VAPOR_DEBUG_LOG = b.comment("Log wing render path changes.")
+         .define("wingVaporDebugLog", false);
+      b.pop();
+      b.comment("Local wingtip condensation during high-G manoeuvres.").push("wingVapor");
+      WING_VAPOR_ENABLED = b.comment("Enable local wingtip condensation during manoeuvres.")
+         .define("wingVaporEnabled", true);
+      WING_VAPOR_LIFETIME_TICKS = b.comment("Time in ticks before a wingtip trail sample completely evaporates.")
+         .defineInRange("wingVaporLifetimeTicks", 100, 5, 600);
+      WING_VAPOR_SAMPLE_SPACING = b.comment("Distance in blocks between new wingtip samples.")
+         .defineInRange("wingVaporSampleSpacing", 0.5, 0.1, 5.0);
+      WING_VAPOR_MAX_POINTS = b.comment("Maximum stored samples per wing. Older samples are thinned first.")
+         .defineInRange("wingVaporMaxPoints", 192, 16, 1024);
+      WING_VAPOR_START_WIDTH = b.comment("Initial ribbon half-width in blocks.")
+         .defineInRange("wingVaporStartWidth", 0.06, 0.005, 1.0);
+      WING_VAPOR_GROW_WIDTH = b.comment("Additional half-width in blocks at the end of the trail lifetime.")
+         .defineInRange("wingVaporGrowWidth", 0.9, 0.0, 5.0);
+      WING_VAPOR_TIP_HALF_SPAN = b.comment("Distance in blocks from the centreline to each wingtip.")
+         .defineInRange("wingVaporTipHalfSpan", 1.1, 0.05, 10.0);
+      WING_VAPOR_TIP_FORWARD_OFFSET = b.comment("Wingtip offset in blocks along the direction of flight.")
+         .defineInRange("wingVaporTipForwardOffset", 0.0, -10.0, 10.0);
+      WING_VAPOR_TIP_UP_OFFSET = b.comment("Wingtip offset in blocks along the aircraft up axis.")
+         .defineInRange("wingVaporTipUpOffset", 0.0, -10.0, 10.0);
+      WING_VAPOR_G_START = b.comment("Transverse acceleration in G where condensation begins.")
+         .defineInRange("wingVaporGStart", 2.0, 0.0, 500.0);
+      WING_VAPOR_G_FULL = b.comment("Transverse acceleration in G for full condensation. Set above GStart.")
+         .defineInRange("wingVaporGFull", 6.0, 0.1, 1000.0);
+      WING_VAPOR_OMEGA_START = b.comment("Angular speed in radians per tick where condensation begins.")
+         .defineInRange("wingVaporOmegaStart", 0.025, 0.0, 1.0);
+      WING_VAPOR_OMEGA_FULL = b.comment("Angular speed in radians per tick for full condensation. Set above OmegaStart.")
+         .defineInRange("wingVaporOmegaFull", 0.085, 0.001, 2.0);
+      WING_VAPOR_MIN_SPEED = b.comment("Minimum flight speed in blocks per tick for wingtip vapour.")
+         .defineInRange("wingVaporMinSpeed", 0.6, 0.0, 200.0);
+      WING_VAPOR_FULL_SPEED = b.comment("Speed in blocks per tick for full strength. Set above MinSpeed.")
+         .defineInRange("wingVaporFullSpeed", 1.5, 0.01, 400.0);
+      WING_VAPOR_RISE_RATE = b.comment("Fraction of the remaining intensity increase applied each tick.")
+         .defineInRange("wingVaporRiseRate", 0.48, 0.01, 1.0);
+      WING_VAPOR_FALL_RATE = b.comment("Fraction of the remaining intensity decrease applied each tick.")
+         .defineInRange("wingVaporFallRate", 0.16, 0.01, 1.0);
+      WING_VAPOR_NOISE = b.comment("Turbulence of ageing wingtip trails.")
+         .defineInRange("wingVaporNoise", 1.0, 0.0, 3.0);
+      WING_VAPOR_SOFTNESS = b.comment("Softness of wingtip trail edges.")
+         .defineInRange("wingVaporSoftness", 1.0, 0.1, 3.0);
+      WING_VAPOR_STREAK_FREQUENCY = b.comment("Longitudinal noise frequency multiplier.")
+         .defineInRange("wingVaporStreakFrequency", 1.0, 0.05, 5.0);
+      WING_VAPOR_BRIGHTNESS = b.comment("Wingtip vapour brightness multiplier.")
+         .defineInRange("wingVaporBrightness", 1.0, 0.0, 2.0);
+      WING_VAPOR_RENDER_DISTANCE = b.comment("Maximum camera distance in blocks for wingtip trail rendering.")
+         .defineInRange("wingVaporRenderDistance", 256.0, 8.0, 2048.0);
       b.pop();
       b.comment("Internal: bumped whenever the mod migrates defaults, so an old config file follows the new envelope without the player deleting it.")
          .push("internal");

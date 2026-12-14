@@ -230,14 +230,15 @@ public final class ElytraPhysics {
    public static void tickUnitPresence(LocalPlayer player) {
       if (player == null) {
          wasWearingUnit = false;
-         hoverActive = false;
+         resetFlightInput();
       } else {
          boolean worn = wearingUnit(player);
-         if (wasWearingUnit && !worn && player.isFallFlying()) {
-            hoverActive = false;
-            stopGlideBilateral(player);
-            player.setDeltaMovement(player.getDeltaMovement().scale(0.5));
-            MachProbe.event("unit", "removed in flight: glide stopped");
+         if (wasWearingUnit && !worn) {
+            boolean gliding = player.isFallFlying();
+            endFlight(player, "unit removed");
+            if (gliding) {
+               player.setDeltaMovement(player.getDeltaMovement().scale(0.5));
+            }
          }
 
          wasWearingUnit = worn;
@@ -315,12 +316,20 @@ public final class ElytraPhysics {
       lastJumpPressTick = -1;
    }
 
+   private static void resetFlightInput() {
+      hoverActive = false;
+      lastJumpPressTick = -1;
+      cruiseLaunchGrace = 0;
+      cruiseLaunchReasserts = 0;
+      strayGlideTicks = 0;
+      glideReasserts = 0;
+   }
+
    public static void endFlight(LocalPlayer player, String reason) {
       if (player != null) {
          boolean wasFlying = player.isFallFlying();
          boolean wasHovering = hoverActive;
-         hoverActive = false;
-         lastJumpPressTick = -1;
+         resetFlightInput();
          Autopilot.disengage("flight end");
          if (wasFlying) {
             stopGlideBilateral(player);
@@ -458,11 +467,10 @@ public final class ElytraPhysics {
          }
 
          next = Autopilot.apply(player, next);
-         player.noPhysics = skipCollision;
-         probeNoPhysicsAtMove = player.noPhysics;
+         probeNoPhysicsAtMove = skipCollision;
          probeIntendedMove = next.length();
          player.setDeltaMovement(next);
-         player.move(MoverType.SELF, next);
+         moveFlight(player, next, skipCollision);
          probeActualMove = player.getDeltaMovement().length();
          if (player.onGround()) {
             stopGlideBilateral(player);
@@ -514,11 +522,20 @@ public final class ElytraPhysics {
 
       player.setDeltaMovement(velocity);
       probeNoPhysicsBefore = player.noPhysics;
-      player.noPhysics = false;
       probeNoPhysicsAtMove = false;
       probeIntendedMove = velocity.length();
-      player.move(MoverType.SELF, velocity);
+      moveFlight(player, velocity, false);
       probeActualMove = player.getDeltaMovement().length();
+   }
+
+   static void moveFlight(LocalPlayer player, Vec3 velocity, boolean skipCollision) {
+      boolean previous = player.noPhysics;
+      try {
+         player.noPhysics = skipCollision;
+         player.move(MoverType.SELF, velocity);
+      } finally {
+         player.noPhysics = previous;
+      }
    }
 
    private static void probe(LocalPlayer player, int stage, double speed, Vec3 heading, Vec3 look, double angle) {
