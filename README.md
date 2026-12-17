@@ -2,7 +2,7 @@
   <img src="file_00000000d5b08211a9984085f7cf716c.png" alt="ProjecT MACH" width="560">
 </p>
 
-<h1 align="center">ProjecT MACH</h1>
+<h1 align="center">马赫计划</h1>
 
 <h3 align="center">Minecraft 1.21.1 · NeoForge 高版本移植</h3>
 
