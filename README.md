@@ -2,7 +2,7 @@
 ProjectMach 1.21.1移植
 
 - Minecraft 1.21.1 / NeoForge 21.1.172 / Java 21
-- Original author: YppahnU982 (release vendor: Kiriha982)
+- Original author: YppahnU982 (https://github.com/YppahnU982desuwa/project-mach)
 - — Port: bilibili：Mortis_Mutsumi
 
 ## Build the jar
