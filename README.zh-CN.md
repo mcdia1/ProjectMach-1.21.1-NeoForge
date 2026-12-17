@@ -1,6 +1,6 @@
 # ProjectMach-1.21.1-NeoForge
 
-[English](README.md) | **简体中文**
+**简体中文** | [English](README.en.md)
 
 ProjectMach 的 Minecraft 1.21.1 NeoForge 移植项目（Port）。
 
@@ -10,7 +10,9 @@ ProjectMach 的 Minecraft 1.21.1 NeoForge 移植项目（Port）。
 - NeoForge：21.1.172
 - Java：21
 - 原作者（Original Author）：[YppahnU982](https://github.com/YppahnU982desuwa/project-mach)
-- 移植维护者（Port Maintainer）：Bilibili：Mortis_Mutsumi
+- 移植维护者（Port Maintainer）：**Mortis_Mutsumi**
+  - GitHub：[mcdia1](https://github.com/mcdia1)
+  - Bilibili：[Mortis_Mutsumi](https://b23.tv/tEX3aS9)
 
 ## 编译与运行 / Build & Run
 
