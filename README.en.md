@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="src/main/resources/icon.png" alt="ProjecT MACH" width="128">
+  <img src="file_00000000d5b08211a9984085f7cf716c.png" alt="ProjecT MACH" width="560">
 </p>
 
 <h1 align="center">ProjecT MACH</h1>
