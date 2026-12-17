@@ -10,7 +10,7 @@ ProjectMach 的 Minecraft 1.21.1 NeoForge 移植项目（Port）。
 - NeoForge：21.1.172
 - Java：21
 - 原作者（Original Author）：[YppahnU982](https://github.com/YppahnU982desuwa/project-mach)
-- 移植维护者（Port Maintainer）：**Mortis_Mutsumi**
+- 移植维护者（Port Maintainer）：
   - GitHub：[mcdia1](https://github.com/mcdia1)
   - Bilibili：[Mortis_Mutsumi](https://b23.tv/tEX3aS9)
 
