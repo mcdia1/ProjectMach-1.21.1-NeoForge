@@ -1,8 +1,35 @@
-# ProjectMach-1.21.1-NeoForge
+<p align="center">
+  <img src="src/main/resources/icon.png" alt="ProjecT MACH" width="128">
+</p>
 
-[简体中文](README.md) | **English**
+<h1 align="center">ProjecT MACH</h1>
 
-A port of ProjectMach to Minecraft 1.21.1 with NeoForge.
+<h3 align="center">Minecraft 1.21.1 · NeoForge Port</h3>
+
+<p align="center">
+  Flight systems · Visual effects · NeoForge adaptation
+</p>
+
+<p align="center"><em>Any sufficiently advanced technology is indistinguishable from magic. — Arthur C. Clarke</em></p>
+
+<p align="center">
+  <a href="dist/"><img alt="Mod version 1.0.9" src="https://img.shields.io/badge/Version-1.0.9-2563eb?style=flat-square"></a>
+  <img alt="Minecraft 1.21.1" src="https://img.shields.io/badge/Minecraft-1.21.1-4C9A2A?style=flat-square">
+  <img alt="NeoForge 21.1.172+" src="https://img.shields.io/badge/NeoForge-21.1.172%2B-E67E22?style=flat-square">
+  <img alt="Java 21" src="https://img.shields.io/badge/Java-21-007396?style=flat-square">
+  <a href="LICENSE"><img alt="GPL-3.0-only" src="https://img.shields.io/badge/License-GPL--3.0--only-10B981?style=flat-square"></a>
+  <a href="https://github.com/mcdia1/ProjectMach-1.21.1-NeoForge/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/mcdia1/ProjectMach-1.21.1-NeoForge?style=flat-square&amp;logo=github&amp;color=8B5CF6"></a>
+</p>
+
+<p align="center">
+  <a href="README.md">简体中文</a> · <strong>English</strong>
+  · <a href="dist/">JAR Builds</a>
+  · <a href="https://github.com/mcdia1/ProjectMach-1.21.1-NeoForge/issues">Issues</a>
+  · <a href="https://b23.tv/tEX3aS9">Bilibili</a>
+  · <a href="https://github.com/YppahnU982desuwa/project-mach">Upstream</a>
+</p>
+
+---
 
 ## Project Information / 项目信息
 
